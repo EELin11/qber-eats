@@ -844,8 +844,24 @@ const spinHead = () => SPIN.day && SPIN.turned() ? TX + SPIN.info[spinIndex()].m
 'use strict';
 // 家門口：用使用者的視覺圖當底，阿Q是獨立圖層，每一格用原圖的像素搬動，不重畫
 const HV = makeView(230, 172, 26, 118, 140, true), ART = { ready: false, key: '' };
-{ const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 230; c.height = 344; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const n = 230 * 172; ART.bg0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); ART.cat0 = new Uint32Array(x.getImageData(0, 172, 230, 172).data.buffer); photoCoat(ART.cat0); for (const q of FACE_FIX.split(' ')) { const [x, y, c] = q.split(','), v = parseInt(c, 16); ART.cat0[y * 230 + +x] = c === '-' ? 0 : rgb(v >> 16, v >> 8 & 255, v & 255); } ART.bg = new Uint32Array(n); ART.cat = new Uint32Array(n); const d = new Image(); d.onload = () => { x.clearRect(0, 0, 230, 344); x.drawImage(d, 0, 0); ART.day0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); ART.ready = true; }; d.src = HOME_DAY; }; im.src = HOME_ART;
+{ const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 230; c.height = 344; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const n = 230 * 172; ART.bg0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); ART.cat0 = new Uint32Array(x.getImageData(0, 172, 230, 172).data.buffer); photoCoat(ART.cat0); mendBase(ART.bg0); for (const q of FACE_FIX.split(' ')) { const [x, y, c] = q.split(','), v = parseInt(c, 16); ART.cat0[y * 230 + +x] = c === '-' ? 0 : rgb(v >> 16, v >> 8 & 255, v & 255); } ART.bg = new Uint32Array(n); ART.cat = new Uint32Array(n); const d = new Image(); d.onload = () => { x.clearRect(0, 0, 230, 344); x.drawImage(d, 0, 0); ART.day0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); mendBase(ART.day0); ART.ready = true; }; d.src = HOME_DAY; }; im.src = HOME_ART;
   const e = new Image(), R = HOME_UP + HOME_DOWN; e.onload = () => { const c = document.createElement('canvas'); c.width = 230; c.height = R * 2; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(e, 0, 0); const px = new Uint32Array(x.getImageData(0, 0, 230, R * 2).data.buffer); ART.ext0 = px.slice(0, 230 * R); ART.extDay = px.slice(230 * R); ART.extImage = new ImageData(230, R); ART.ext = new Uint32Array(ART.extImage.data.buffer); ART.key = ''; }; e.src = HOME_EXT; } // 畫面上方、下方接著畫的部分
+/* 原圖被阿Q擋住的地方：把柱子、牆腳接到地面，地磚補乾淨；都用旁邊的像素 */
+function mendBase(a) {
+  const src = a.slice(), at = (x, y) => src[y * 230 + x], base = x => Math.round(88.4 + (x - 123) * .15), floor = (x, y) => at(x + 8, y + 10);
+  for (let x = 107; x <= 124; x++) { const b = base(x);
+    for (let y = 84; y <= 95; y++) if (y > b) a[y * 230 + x] = floor(x, y);
+    for (let y = x < 113 ? 80 : 84; y <= b; y++) a[y * 230 + x] = x < 113 ? at(x, 78) : at(x, y - 8);
+    a[b * 230 + x] = at(130 + x % 3, 89); }
+  a[95 * 230 + 117] = a[95 * 230 + 118] = at(116, 95); for (let k = 0; k <= 9; k++) a[(94 - Math.round(k * .57)) * 230 + 118 + k] = at(116, 95); // 接上斷掉的磚縫
+}
+/* 出門的阿Q：依明暗順序換成首頁阿Q背上的毛色，兩邊看起來是同一隻 */
+const FUR = { key: '', map: null }, lum = c => (c & 255) * .3 + (c >> 8 & 255) * .59 + (c >> 16 & 255) * .11;
+function matchFur(isFur) {
+  if (FUR.key !== ART.key || !FUR.map) { const ref = [], mine = []; for (let y = 90; y < 142; y++) for (let x = 118; x < 153; x++) { const c = ART.cat[y * 230 + x]; if (c >>> 24) ref.push(c); } for (let i = 0; i < pix.length; i++) if (isFur(i)) mine.push(lum(pix[i])); if (!ref.length || mine.length < 200) return;
+    ref.sort((p, q) => lum(p) - lum(q)); mine.sort((p, q) => p - q); FUR.key = ART.key; FUR.map = Array.from({ length: 256 }, (_, l) => { let lo = 0, hi = mine.length; while (lo < hi) { const m = lo + hi >> 1; if (mine[m] < l) lo = m + 1; else hi = m; } const c = clamp(lo / mine.length, 0, 1) * (ref.length - 1), w = Math.round(ref.length * .03), t = [0, 0, 0]; let n = 0; for (let j = Math.max(0, Math.round(c) - w); j <= Math.min(ref.length - 1, Math.round(c) + w); j++) { t[0] += ref[j] & 255; t[1] += ref[j] >> 8 & 255; t[2] += ref[j] >> 16 & 255; n++; } return rgb(t[0] / n, t[1] / n, t[2] / n); }); }
+  for (let i = 0; i < pix.length; i++) if (isFur(i)) pix[i] = FUR.map[clamp(Math.round(lum(pix[i])), 0, 255)];
+}
 /* 依阿Q本人的照片調整：橘毛轉灰棕、翠綠眼轉黃綠、耳朵加高外張 */
 function photoCoat(a) {
   const src = a.slice(), W0 = 230, at = (x, y) => x < 0 || y < 0 ? 0 : src[y * W0 + x];
@@ -903,12 +919,14 @@ function drawHome(o, sky) {
   /* 出門：背著箱子往巷子走遠 */
   const k = clamp(o.walk / 2.9, 0, 1), s = lerp(.86, .46, k), sx = lerp(118, 66, Math.pow(k, .9)), sy = lerp(141, 72, Math.pow(k, .8));
   zb.fill(-1e9); groundZ.fill(-1e9); shadowMask.fill(0); const v = (sy - OY) / (S * SIN), u = (sx - OX) / S, x = (u + v) / R2, y = (v - u) / R2, before = pix.slice(); pix.fill(0);
-  drawQ({ x, y, z: 0, yaw: Math.PI / 4 + 2.62, s: s * 1.5, pose: 'walk', gait: o.walk * 6.4, stride: 1, time: t, look: .35, nod: 0, tilt: 0, blink: false, pupil: .6, box: true });
-  shadeEdges(groundZ); const lit = sky.night > .3 ? [1.02, .93, .78] : [1, 1, 1];
+  const Qo = { x, y, z: 0, yaw: Math.PI / 4 + 2.62, s: s * 1.5, pose: 'walk', gait: o.walk * 6.4, stride: 1, time: t, look: .35, nod: 0, tilt: 0, blink: false, pupil: .6 };
+  drawQ({ ...Qo, box: false }); const bare = zb.slice(); zb.fill(-1e9); groundZ.fill(-1e9); shadowMask.fill(0); pix.fill(0); drawQ({ ...Qo, box: true }); // 先畫沒背箱子的，才分得出哪些是毛
+  const hair = new Set([rgb(188, 170, 148), rgb(214, 198, 178)]), wisp = []; for (let i = 0; i < pix.length; i++) if (zb[i] > -1e8 && hair.has(pix[i])) wisp.push(i);
+  shadeEdges(groundZ); const fur = i => zb[i] > -1e8 && zb[i] === bare[i]; matchFur(fur); for (const i of wisp) pix[i] = rgb(...[226, 222, 212].map(v => v * lerp(1, .9, sky.night))); const lit = sky.night > .3 ? [1.02, .93, .78] : [1, 1, 1];
   // 影子：前腳、後腳各一個，貼著地面、跟著阿Q的方向
   const yaw = Math.PI / 4 + 2.62, cy = Math.cos(yaw), ny = Math.sin(yaw), size = s * 1.5, sway = Math.sin(o.walk * 6.4) * .05, feet = [[.78 + sway, .74, .46], [-.6 - sway, .66, .5]];
   const under = i => { const V = (Math.floor(i / 230) + .5 - OY) / (S * SIN), U = (i % 230 + .5 - OX) / S, dx = (U + V) / R2 - x, dy = (V - U) / R2 - y, p = (dx * cy + dy * ny) / size, q = (dy * cy - dx * ny) / size; return Math.min(...feet.map(([a, l, w]) => Math.hypot((p - a) / l, q / w))); };
-  for (let i = 0; i < pix.length; i++) if (zb[i] > -1e8) { const c = pix[i]; pix[i] = rgb((c & 255) * lit[0], (c >> 8 & 255) * lit[1], (c >> 16 & 255) * lit[2]); } else { pix[i] = before[i]; const q = under(i); if (q < 1) dim(i, q < .62 ? .64 : .78); }
+  for (let i = 0; i < pix.length; i++) if (fur(i)) continue; else if (zb[i] > -1e8) { const c = pix[i]; pix[i] = rgb((c & 255) * lit[0], (c >> 8 & 255) * lit[1], (c >> 16 & 255) * lit[2]); } else { pix[i] = before[i]; const q = under(i); if (q < 1) dim(i, q < .62 ? .64 : .78); }
   return true;
 }
 
