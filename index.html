@@ -53,12 +53,12 @@ SOFTWARE.
   #c { position: absolute; max-width: none; transition: opacity .35s; }
   #c.fade { opacity: 0; } #c.glide { transition: opacity .35s, left .35s, top .35s, width .35s, height .35s; } @media (prefers-reduced-motion: reduce) { #c.glide { transition: none; } }
   .at { position: fixed; z-index: 2; }
-  #top { top: max(14px, calc(env(safe-area-inset-top) + 8px)); left: max(16px, env(safe-area-inset-left)); max-width: min(340px, 56vw); }
+  #top { top: max(14px, calc(env(safe-area-inset-top) * 1.48)); left: max(16px, env(safe-area-inset-left)); max-width: min(340px, 56vw); }
   #title { font-weight: 600; } #where { color: var(--muted); } #clock { font-variant-numeric: tabular-nums; }
   #tools { margin-top: 8px; display: flex; gap: 6px; width: max-content; } #tools button { min-width: 40px; justify-content: center; padding: 6px 10px; } #tools button:disabled { background: rgba(255,255,255,.94); } #sky-wrap { position: relative; } #now { position: absolute; top: calc(100% + 5px); left: 0; width: 100%; z-index: 2; white-space: nowrap; } #sky, #now, #in, #race-go, #gear { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(255,255,255,.94); } #tools svg { fill: currentColor; flex: none; } #zoom-wrap { position: relative; } #zoom { position: absolute; top: calc(100% + 5px); left: 0; display: flex; z-index: 3; } #zoom button { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; } #zoom button + button { margin-left: -1px; } #sky .sun, #sky[data-next="白天"] .moon { display: none; } #sky[data-next="白天"] .sun { display: inline; }
   @media (max-width: 355px) { #sky, #now { gap: 0; } #sky span, #now span { font-size: 0; } }
   @media (hover: hover) { #sky:hover, #now:hover, #in:hover:enabled, #race-go:hover:enabled, #gear:hover { background: var(--ink); color: #fff; } }
-  #map { top: max(14px, calc(env(safe-area-inset-top) + 8px)); right: max(16px, env(safe-area-inset-right)); width: 132px; text-align: right; color: var(--muted); font-size: 12px; }
+  #map { top: max(14px, calc(env(safe-area-inset-top) * 1.48)); right: max(16px, env(safe-area-inset-right)); width: 132px; text-align: right; color: var(--muted); font-size: 12px; }
   body:not(.home) { --muted: #46535d; } body.night:not(.home) #title, body.night:not(.home) #clock { color: #f5f1e6; } body.night:not(.home) #where, body.night:not(.home) #map, body.night:not(.home) #foot { color: #c6d2e8; } body.night:not(.home) #foot button:hover { color: #fff; }
   #map canvas { width: 132px; height: 132px; display: block; }
   #bar { left: 50%; transform: translateX(-50%); bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px)); width: min(540px, calc(100vw - 24px)); text-align: center; }
@@ -78,15 +78,15 @@ SOFTWARE.
   #gear { position: relative; min-width: 40px; min-height: 40px; justify-content: center; border: 1px solid var(--ink); cursor: pointer; } #gear input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; } #gear:focus-within:has(:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }
   #peek { display: block; width: 216px; margin-top: 6px; border: 1px solid var(--ink); image-rendering: pixelated; }
   #race { position: fixed; inset: 0; z-index: 5; background: #e9ece4; overflow: hidden; user-select: none; -webkit-user-select: none; } #race-c { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; outline: 0; }
-  #race-top { position: absolute; top: max(12px, calc(env(safe-area-inset-top) + 8px)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; } #race-sec { margin-left: auto; background: #fff; border: 1px solid var(--ink); padding: 8px 10px; min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+  #race-top { position: absolute; top: max(12px, calc(env(safe-area-inset-top) * 1.48)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; } #race-sec { margin-left: auto; background: #fff; border: 1px solid var(--ink); padding: 8px 10px; min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
   #race-bar { flex: 1; max-width: 460px; margin: 0 14px 0 auto; height: 8px; background: #fff; border: 1px solid var(--ink); position: relative; } #race-bar i { position: absolute; font-style: normal; font-size: 12px; font-weight: 700; line-height: 18px; padding: 0 5px; transform: translateX(-50%); border: 1px solid var(--ink); white-space: nowrap; } #race-cat { top: -20px; background: #f58a2c; } #race-me { top: 7px; background: #2f64cf; color: #fff; }
   #race-big { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(56px, 15vmin, 120px); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; opacity: 0; pointer-events: none; } #race-big.small { font-size: clamp(32px, 8vmin, 60px); -webkit-text-stroke-width: 7px; } #race-big.go { animation: race-pop .95s steps(12) both; } @keyframes race-pop { 0% { opacity: 1; transform: scale(1.5); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { @keyframes race-pop { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
   #race-load { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; background: #efe9dc; font-weight: 700; padding: 24px; text-align: center; z-index: -1; } #race-load:not([hidden]) { z-index: 1; } #race-top { z-index: 2; } #race-load:not([hidden]) ~ #race-tip { display: none; }
-  #race-tip { position: absolute; left: 50%; top: max(72px, calc(env(safe-area-inset-top) + 60px)); transform: translateX(-50%); margin: 0; background: rgba(255,255,255,.92); padding: 2px 8px; font-weight: 500; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+  #race-tip { position: absolute; left: 50%; top: max(72px, calc(env(safe-area-inset-top) * 1.48 + 52px)); transform: translateX(-50%); margin: 0; background: rgba(255,255,255,.92); padding: 2px 8px; font-weight: 500; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
   #race-tilt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 20px; background: #fff; border-width: 2px; font-size: 18px; font-weight: 700; white-space: nowrap; } #race-tilt svg { fill: currentColor; } #race-tilt[aria-pressed="true"] { background: #ffb869; } #race-load:not([hidden]) ~ #race-tilt { display: none; }
   #race-end { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: min(360px, calc(100vw - 24px)); background: #fff; border: 2px solid var(--ink); padding: 12px 12px 16px; text-align: center; } #race-end canvas { width: 100%; display: block; image-rendering: pixelated; border: 1px solid var(--ink); } #race-end p { margin: 8px 0; text-wrap: balance; } #race-time { color: var(--muted); font-size: 13px; }
   [hidden] { display: none !important; }
-  dialog { width: min(620px, calc(100vw - 24px)); inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); margin: auto; max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); padding: 0 16px 16px; overscroll-behavior: contain; border: 1px solid var(--ink); background: #fff; color: var(--ink); overflow: auto; }
+  dialog { width: min(620px, calc(100vw - 24px)); inset: calc(env(safe-area-inset-top) * 1.35) 0 env(safe-area-inset-bottom); margin: auto; max-height: calc(100dvh - env(safe-area-inset-top) * 1.35 - env(safe-area-inset-bottom) - 24px); padding: 0 16px 16px; overscroll-behavior: contain; border: 1px solid var(--ink); background: #fff; color: var(--ink); overflow: auto; }
   dialog::backdrop { background: rgba(255,255,255,.6); }
   dialog header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1; margin: 0 -16px 8px; padding: 10px 16px 6px; background: #fff; } dialog h2 { font: inherit; font-weight: 600; margin: 0; } dialog header button { border: 0; }
   #menu ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -612,6 +612,8 @@ const coat = {
   body(a, b, c, n0, n1, n2) { if (n2 > .86 && c > 1.3) return Math.abs(b) < .06 ? Q.dark : Q.back; return marks(a, b, c) || (n2 > .74 && c > 1.25 ? Q.back : c < .6 ? Q.pale : c > 1.22 ? Q.ash : Q.fur); },
   chest(a, b, c, n0) { if (n0 > .1 || S > 20) { const w = c + Math.abs(b) * .5 + Math.sin(b * 9) * .02; if (Math.abs(w - 1.3) < .055 || Math.abs(w - 1.08) < .04 || Math.abs(w - .9) < .03) return Q.dark; return n0 > .5 ? Q.pale : Q.fur; } return coat.body(a, b, c); },
   leg(a, b, c) { if (c > .82) return marks(a, b, c) || Q.fur; const w = c + a * .18; return c < .2 ? Q.paw : c > .42 ? ((w * 5) % 1 < .4 ? Q.dark : Q.fur) : (w * 7) % 1 < .3 ? Q.mid : Q.paw; },
+  bib(a, b, c, n0) { const w = c + Math.abs(b) * .55; return Math.abs(w - 1.42) < .032 || Math.abs(w - 1.2) < .03 ? Q.dark : n0 > .2 ? [218, 188, 144] : Q.pale; }, // 坐著時的胸口：淺色底，兩道細項鍊紋
+  fore(a, b, c) { return c < .2 ? Q.paw : c > .95 ? Q.fur : (c * 4.6 + a * .5) % 1 < .3 ? Q.dark : Q.fur; }, // 坐著時的前腳：橫紋
   tail(a, b, c, x, y, z, k) { return k > .62 ? Q.tip : k > .45 && k < .54 ? Q.dark : k > .3 && k < .37 ? Q.back : k > .37 ? Q.pale : k > .15 && k < .2 && z > -.2 ? Q.mid : z < -.35 ? Q.fur : Q.ash; }, // 照尾巴照片：根部灰棕、紋路淡，中段兩道環越來越深，末端約四成全黑
   neck(a, b, c, n0, n1, n2) { const q = a * .68 + c * .73; if (Math.abs(q - 1.6) < .055 || Math.abs(q - 1.42) < .028) return Q.dark; if (n2 > .6 && n0 < .3) return Q.back; return n0 > .55 || n2 < -.35 ? Q.pale : Q.fur; },
   head(a, b, c, x, y, z) {
@@ -689,17 +691,18 @@ function drawQ(o) { // { x, y, z, yaw, s, pose, gait, stride, time, look, nod, b
     let p = [-.95, -.1, .2]; for (let q = 1; q <= 8; q++) { const k = q / 8, n = [-.95 + k * 1.3 + Math.sin(k * 3) * -.3, .2 + Math.sin(k * 2) * .5, .13]; limb(fr, p, n, .125, .1, coat.tail, { ...F, k0: (q - 1) / 8, k1: k }); p = n; }
     headAt = [.78, 0, 1.2];
   } else { // sit, groom
-    ell(fr, [-.36, 0, .52], [.56, .5, .5], (a, b, c) => coat.body(a, b, c + .55), F);
-    for (const b of [.36, -.36]) { ell(fr, [-.1, b, .38], [.42, .2, .34], (a, b2, c) => cellSpot(a + 5, c + 3, .26, .3, .3, .28) < 1 ? Q.dark : Q.fur, F); ell(fr, [.26, b, .1], [.22, .12, .09], Q.paw, F); }
-    const tor = sub(fr, [.02, 0, 1.02], 0, 1.05); ell(tor, [0, 0, 0], [.74, .36 + breathe, .37], worn((a, b, c) => coat.body(a, b, c + 1.1), (a) => Math.abs(a - .02)), F);
-    ell(fr, [.22, 0, 1.24], [.31, .33, .42], worn(coat.chest, (a, b, c) => Math.abs(c - 1.44 + (a - .1) * .3)), F); limb(fr, [.24, 0, 1.5], [.36, 0, 1.76], .27, .25, worn(coat.chest, (a, b, c) => Math.abs(c - 1.44 + (a - .1) * .3)), F);
-    for (const b of [.17, -.17]) {
-      if (o.pose === 'groom' && b < 0) { const l = Math.sin(t * 6) * .05; limb(fr, [.4, b, 1.1], [.78, b * 1.2, 1.25], .14, .12, coat.leg, F); limb(fr, [.78, b * 1.2, 1.25], [.86, b * .4, 1.62 + l], .11, .1, coat.leg, F); ell(fr, [.88, b * .3, 1.68 + l], [.12, .11, .13], Q.paw, F); continue; }
-      limb(fr, [.34, b, 1.04], [.44, b, .5], .15, .12, coat.leg, F); limb(fr, [.44, b, .5], [.46, b, .12], .115, .1, coat.leg, F); ell(fr, [.55, b, .1], [.18, .12, .1], Q.paw, F);
-      if (big) for (const e of [-.04, .04]) ell(fr, [.71, b + e, .08], [.02, .012, .05], Q.dark, { noShadow: true });
+    const flank = (a, b, c, ...n) => coat.body(a, b, c + .42, ...n), bib = (a, b, c) => Math.min(Math.abs(c - 1.56 + a * .25), 9); // 坐姿：挺胸、前腳直立、後腿收在兩側
+    ell(fr, [-.42, 0, .5], [.52, .45, .48], flank, F);
+    for (const b of [.33, -.33]) { ell(fr, [-.16, b, .38], [.42, .19, .36], (a, b2, c) => cellSpot(a + 5, c + 3, .27, .27, .3, .27) < 1 ? Q.dark : Q.fur, F); ell(fr, [.2, b * 1.06, .1], [.24, .12, .09], Q.paw, F); }
+    limb(fr, [-.42, 0, .66], [.12, 0, 1.4], .43, .31, worn(flank, bib), F);
+    ell(fr, [.2, 0, 1.3], [.27, .3, .42], worn(coat.bib, bib), F); limb(fr, [.16, 0, 1.55], [.34, 0, 1.98], .29, .23, worn(coat.bib, bib), F);
+    for (const b of [.15, -.15]) {
+      if (o.pose === 'groom' && b > 0) { const l = Math.sin(t * 6) * .05; limb(fr, [.32, b, 1.28], [.7, b * 2.6, 1.12], .15, .12, coat.fore, F); limb(fr, [.7, b * 2.6, 1.12], [1.06, b * 1.5, 1.62 + l], .12, .105, () => Q.pale, F); ell(fr, [1.1, b * 1.4, 1.74 + l], [.13, .125, .15], Q.paw, F); continue; }
+      limb(fr, [.28, b, 1.24], [.42, b, .62], .16, .12, coat.fore, F); limb(fr, [.42, b, .62], [.45, b, .12], .115, .095, coat.fore, F); ell(fr, [.53, b, .1], [.17, .115, .1], Q.paw, F);
+      if (big) for (const e of [-.04, .04]) ell(fr, [.68, b + e, .08], [.02, .012, .05], Q.dark, { noShadow: true });
     }
-    let p = [-.78, .1, .18]; const w = Math.sin(t * 1.7) * .08; for (let q = 1; q <= 10; q++) { const k = q / 10, g = 2.75 - k * 2.5, n = [-.12 + Math.cos(g) * .82, .12 + Math.sin(g) * .74 + (k > .7 ? w : 0), .13 + (k > .8 ? Math.abs(w) : 0)]; limb(fr, p, n, .125, .105, coat.tail, { ...F, k0: (q - 1) / 10, k1: k }); p = n; }
-    headAt = [.46, 0, 2.02 + breathe];
+    let p = [-.82, .1, .18]; const w = Math.sin(t * 1.7) * .08; for (let q = 1; q <= 10; q++) { const k = q / 10, g = 2.75 - k * 2.2, n = [-.2 + Math.cos(g) * .78, .1 + Math.sin(g) * .72 + (k > .7 ? w : 0), .13 + (k > .8 ? Math.abs(w) : 0)]; limb(fr, p, n, .12, .095, coat.tail, { ...F, k0: (q - 1) / 10, k1: k }); p = n; }
+    headAt = [.42, 0, 2.2 + breathe];
   }
   /* 頭 */
   const nod = (o.nod || 0) + (o.pose === 'groom' ? -.5 + Math.sin(t * 6) * .1 : 0), hd = sub(hf, headAt, o.look || 0, nod, o.tilt || 0, small);
@@ -730,7 +733,7 @@ function drawQ(o) { // { x, y, z, yaw, s, pose, gait, stride, time, look, nod, b
     if (big) { const wh = rgb(188, 170, 148); /* 鬍鬚用淺灰棕，和下巴的白毛分開 */ const root = rgb(214, 198, 178); for (const s of [-1, 1]) for (const [z, dz] of [[-.08, .1], [-.165, -.02], [-.25, -.14]]) { /* 三根，根部在鼻子兩側的皮膚表面 */ const a = [.53, s * .24, z], m = [.52, s * .38, z + dz * .4], e = [.42, s * .64, z + dz]; line(a, m, root, .22); line(m, e, wh, .1); } }
   }
   /* 背上的保溫箱；回程時多一袋食物 */
-  if (o.box) { const b = spot(fr, o.pose === 'roll' ? [-.4, 1.15, 0] : [o.pose === 'walk' ? .08 : -.25, 0, 1.5]), k = o.s; coolBox(b[0], b[1], o.yaw, .94 * k, .86 * k, b[2], .72 * k, .19 * k); castShadow(b[0], b[1], b[2] + .3 * k, .38 * k); }
+  if (o.box) { const b = spot(fr, o.pose === 'roll' ? [-.4, 1.15, 0] : [...(o.pose === 'walk' ? [.08, 0, 1.5] : [-.42, 0, 1.3])]), k = o.s; coolBox(b[0], b[1], o.yaw, .94 * k, .86 * k, b[2], .72 * k, .19 * k); castShadow(b[0], b[1], b[2] + .3 * k, .38 * k); }
   if (o.bag) { const b = spot(fr, o.pose === 'roll' ? [.45, 1.15, 0] : o.bag === true ? [.08, 0, 2.22] : o.bag), k = o.s; box(b[0], b[1], o.yaw + .2, .4 * k, .34 * k, b[2], b[2] + .36 * k, [214, 60, 50], [240, 226, 200]); for (const e of [-.08, .08]) rod([b[0] + e, b[1], b[2] + .36 * k], [b[0], b[1], b[2] + .54 * k], .03 * k, .03 * k, [250, 236, 220]); castShadow(b[0], b[1], b[2], .25 * k); }
   return headAt;
 }
@@ -2364,7 +2367,7 @@ function fit() { fit.w = innerWidth; fit.h = innerHeight; // 家門口鋪滿整�
   const low = !tall && vh < 480; document.body.classList.toggle('low', low);
   const up = v === HV ? HOME_UP : 0, all = up + v.h + (v === HV ? HOME_DOWN : 0); // 家門口的圖上下都有接著畫：y 是原圖頂端，可以往下移到露出屋頂和天空
   if (v === HV) { s = tall ? Math.max(vw / 160, vh / all) : Math.max(vw / v.w, vh / v.h); if (low) s = Math.min(s, vh / 144); x = v.w * s < vw ? (vw - v.w * s) / 2 : clamp(vw / 2 - 119 * s, vw - v.w * s, 0); y = clamp(low ? vh - 167 * s : tall ? vh - 190 - 147 * s : vh - 112 - 152 * s, vh - (v.h + HOME_DOWN) * s, up * s); } // 手機橫放很矮：以看得到整隻阿Q為準，兩側用柔化的背景補滿
-  else { s = low ? Math.min(vw / v.w, vh * 1.45 / v.h) : Math.min(vw / (tall ? 520 : v.w), (vh - 40) / v.h); x = (vw - v.w * s) / 2; y = low ? vh * .5 - 300 * s : (vh - 62 - v.h * s) / 2; }
+  else { s = low ? Math.min(vw / v.w, vh * 1.45 / v.h) : Math.min(vw / (tall ? 520 : v.w), (vh - 40) / v.h); x = (vw - v.w * s) / 2; y = low ? vh * .5 - 300 * s : (vh - 62 - v.h * s) / 2 + (tall && vh > vw * 2 ? 30 : 0); }
   if (v === HV && !G.leaving && save.zoom) { const [cx, cy] = HOME_AT[save.zoom]; s *= HOME_ZOOM[save.zoom]; x = clamp(vw / 2 - (cx + (G.pan || 0)) * s, vw - v.w * s, 0); y = clamp(vh * (tall ? .56 : .5) - cy * s, vh - (v.h + HOME_DOWN) * s, up * s); }
   const k = clamp(Math.ceil(s * dpr - .02), 1, 10); if (k !== K || v !== V) { K = k; V = v; mid.width = v.w; mid.height = all; out.width = v.w * k; out.height = all * k; }
   Object.assign(out.style, { width: v.w * s + 'px', height: all * s + 'px', left: x + 'px', top: y - up * s + 'px' }); const side = v === HV && x > 1; bk.hidden = !side; out.classList.toggle('soft', side); document.body.classList.toggle('home', v === HV);
@@ -2394,8 +2397,8 @@ function tripFrame(dt, sky) {
   const act = G.roll ? (G.time - G.roll) : 99, rolling = act < ROLL + .9, tame = rolling ? ease(clamp(Math.min(act, ROLL + .9 - act) / .45, 0, 1)) : 0; // 撒嬌：停在原地，起來後小跑步補上
   G.tame = tame; if (rolling) G.lag += moved; else if (G.roll) { G.roll = 0; if (fast) { G.lag = 0; G.jump = true; } } else if (G.lag > 0) G.lag = Math.max(0, G.lag - Math.max(moved * .9, dt * 3));
   const late = G.lag > 0; if (late) { const d = clamp(w.d - dir * G.lag, cut && G.part ? cut : 0, cut && !G.part ? cut - 2 : p.len); a = p.at(d); b = p.at(d + dir * 1.6); if (!rolling) walking = true; }
-  let yaw = walking ? Math.atan2(b.y - a.y, b.x - a.x) : CAM + .15; if (walking && Math.hypot(b.x - a.x, b.y - a.y) < .1) yaw = G.yaw; if (rolling) yaw = CAM + Math.PI / 2; G.yaw = turn(G.yaw, yaw, G.jump ? 1 : Math.min(1, dt * (fast ? 12 : 3.5)));
-  let away = (CAM - G.yaw + Math.PI * 5) % (Math.PI * 2) - Math.PI; const want = walking ? clamp(away, -.75, .75) * (.5 + .5 * Math.sin(G.time * .3)) : Math.sin(G.time * .5) * .45; G.look = lerp(G.look, want, Math.min(1, dt * 2));
+  let yaw = walking ? Math.atan2(b.y - a.y, b.x - a.x) : CAM + .5; if (walking && Math.hypot(b.x - a.x, b.y - a.y) < .1) yaw = G.yaw; if (rolling) yaw = CAM + Math.PI / 2; G.yaw = turn(G.yaw, yaw, G.jump ? 1 : Math.min(1, dt * (fast ? 12 : 3.5)));
+  let away = (CAM - G.yaw + Math.PI * 5) % (Math.PI * 2) - Math.PI; const want = walking ? clamp(away, -.75, .75) * (.5 + .5 * Math.sin(G.time * .3)) : away * .7 + Math.sin(G.time * .5) * .35; G.look = lerp(G.look, want, Math.min(1, dt * 2));
   G.gait += rolling ? 0 : Math.min((late ? moved * 1.9 + dt * 3 : moved) * 2.3, dt * 15); const ease2 = Math.min(1, dt * 3.2), S0 = s.shop && zoomNow() < 2 ? sites[plan.r.id] : null, tx = S0 ? lerp(a.x, S0.x, .6) : a.x, ty = S0 ? lerp(a.y, S0.y, .6) : a.y; if (G.jump || fast) { G.x = tx; G.y = ty; } else { G.x = lerp(G.x, tx, ease2); G.y = lerp(G.y, ty, ease2); } // 等餐時鏡頭往店面靠，左右鄰居都看得到
   const want2 = (s.shop ? SHOP_ZOOM : STREET_ZOOM)[zoomNow()]; if (PX !== want2 && !G.zooming) { if (G.jump) setZoom(want2); else { G.zooming = 1; fade(() => { if (G.mode === 'trip') { setZoom(want2); G.jump = true; } G.zooming = 0; }); } }
   shopButton(); const sight = []; for (let k = -7; k <= 13; k += 2) if (!cut || (w.d + k * dir >= cut) === !!G.part) sight.push(p.at(w.d + k * dir));
