@@ -535,7 +535,16 @@ function stamp(sp, ox, oy, dd, sink, R, wind = 0, al = -1, solid = -1) { // al �
     if (R) { const u = (ix - OX) / S, v = (iy - OY) / S * SIN + dep * COS, q = u * u + v * v; if (q > RR) continue; }
     zb[i] = dep; pix[i] = c[k];
   }
-  const dim2 = solid >= 0 ? solid : al, dark = dim2 >= 0 && dim2 < 1 ? 2 + Math.round(dim2 * 7) : 1;
+  castShade(sp, ox, oy, sink, solid >= 0 ? solid : al);
+}
+/* 擋住阿Q的房子：等阿Q和車子都畫好，再疊一層半透明的上去 */
+const VEIL = { z: null, c: null, a: null };
+function seeThru(sp, ox, oy, dd, sink, al) { // 先收集最前面那一層，重疊的房子不會越疊越濃
+  const n = W * H; if (!VEIL.z || VEIL.z.length !== n) { VEIL.z = new Float32Array(n); VEIL.c = new Uint32Array(n); VEIL.a = new Float32Array(n); }
+  const down = Math.round(sink * COS * S), dz = -sink * SIN, { x, y, d, z, c } = sp; for (let k = 0; k < sp.n; k++) { if (z[k] < sink) continue; const ix = x[k] + ox, iy = y[k] + oy + down; if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue; const i = iy * W + ix, dep = d[k] + dd + dz; if (dep <= zb[i] || VEIL.a[i] > 0 && dep <= VEIL.z[i]) continue; VEIL.z[i] = dep; VEIL.c[i] = c[k]; VEIL.a[i] = al; } }
+function layVeil(px, py) { const { z, c, a } = VEIL; if (!a) return; for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) if (a[i] > 0) { const e = clamp((Math.hypot(ix - px, iy - py) / S - 2.2) / 5, 0, 1); layHouse(i, ix, iy, z[i], c[i], a[i] >= .99 ? a[i] : a[i] * lerp(.3, 1, e * e * (3 - 2 * e)), CITY_R); a[i] = 0; } } // 阿Q身邊再更透明
+function castShade(sp, ox, oy, sink, dim2) {
+  const dark = dim2 >= 0 && dim2 < 1 ? 2 + Math.round(dim2 * 7) : 1;
   const qx = -Math.round((SHADOW_X - SHADOW_Y) * sink / R2 * S), qy = -Math.round((SHADOW_X + SHADOW_Y) * sink / R2 * SIN * S);
   for (let k = 0; k < sp.sx.length; k++) { if (sp.sz[k] < sink) continue; const ix = sp.sx[k] + ox + qx, iy = sp.sy[k] + oy + qy; if (ix >= 0 && iy >= 0 && ix < W && iy < H) { const i = iy * W + ix; if (dark === 1) shadowMask[i] = 1; else if (shadowMask[i] !== 1 && shadowMask[i] < dark) shadowMask[i] = dark; } }
 }
@@ -1194,6 +1203,22 @@ const NEAR = {
     { w: 8.5, d: 12, fl: 2, wall: [168, 162, 150], base: 'shut', win: 'bars', stain: .4, fascia: ['億昇汽車保修中心', [244, 200, 48], [40, 40, 44]], tower: ['億昇汽車', [40, 100, 66], [248, 244, 226]] },
     { w: 8, d: 12, fl: 2, wall: [72, 84, 82], base: 'glass', win: 'none', fascia: ['輪胎', [48, 58, 58], [240, 238, 226]] } ], R: [] },
 };
+// 文賢路店附近的左右鄰居：公開圖資缺房子，照 Google 地圖上的店家順序排（只用店名和位置，外觀重新畫）。back：離店公尺數，往店的方向排
+const MORE_STREET = [
+  { r: 'ayao', back: 70, side: 1, list: [
+    { w: 7, fl: 3, wall: [226, 222, 212], base: 'glass', win: 'band', fascia: ['迷客夏', [92, 132, 84], [250, 250, 242]] },
+    { w: 7, fl: 3, wall: [206, 190, 160], base: 'stall', win: 'bars', ac: 1, fascia: ['林媽媽上海香酥雞', [232, 178, 52], [150, 36, 30]], awn: [196, 62, 52] } ] },
+  { r: 'ayao', back: 46, side: 1, list: [
+    { w: 8, d: 12, fl: 3, wall: [214, 208, 196], base: 'open', win: 'band', fascia: ['全益五金行', [44, 88, 160], [250, 250, 244]] },
+    { w: 7, d: 12, fl: 3, wall: [198, 196, 190], base: 'open', win: 'bars', stain: .4, fascia: ['建福機車行', [204, 48, 44], [250, 248, 240]], bikes: 2 },
+    { w: 7, d: 12, fl: 3, wall: [222, 206, 176], base: 'glass', win: 'bars', ac: 1, fascia: ['膳園素食', [60, 128, 76], [250, 246, 220]] },
+    { w: 9, d: 12, fl: 4, wall: [202, 210, 212], tile: 1, base: 'glass', win: 'strip', fascia: ['信安內科診所', [244, 246, 246], [36, 110, 120]], blades: [[.1, '內科', [36, 110, 120], [250, 250, 246], 1.5, 5]] },
+    { w: 10, d: 12, fl: 4, wall: [188, 172, 150], tile: 1, base: 'cols', win: 'grid', fascia: ['台南三信', [30, 96, 78], [250, 244, 214]] } ] },
+  { r: 'ayao', back: 62, side: -1, list: [ { w: 8, d: 12, fl: 3, wall: [214, 200, 172], base: 'stall', win: 'bars', awn: [232, 150, 52], fascia: ['早安美芝城', [236, 126, 44], [255, 250, 236]] } ] },
+  { r: 'ayao', back: 45, side: -1, list: [
+    { w: 7, d: 12, fl: 3, wall: [176, 168, 156], base: 'glass', win: 'slats', fascia: ['三禾日本料理', [46, 44, 48], [242, 226, 190]], lan: 1 },
+    { w: 7, d: 12, fl: 3, wall: [220, 212, 196], base: 'open', win: 'bars', ac: 1, fascia: ['同心園餃子館', [198, 48, 44], [252, 232, 150]] } ] },
+];
 
 </script>
 <script>
@@ -1767,7 +1792,7 @@ function dress(h, near) {
   if (s.fl > 1 && !shop && q(43) > .6) s.pots = 1; if (!s.roof && !s.tinTop && !s.bb && q(44) > .82) s.solar = 1;
   const x = (g[0] + g[2]) / 2 - h.cx, y = (g[1] + g[3]) / 2 - h.cy; h.a = Math.atan2(y, x) - Math.PI / 2; s.vis = Math.cos(h.a) - Math.sin(h.a) > 0; h.spec = s; h.auto = true; h.h = s.fl === 1 ? 3.4 : 3 + (s.fl - 1) * LEVEL + .3 + q(45) * .7;
 }
-if (typeof AVENUE !== 'undefined') placeStreet(AVENUE);
+if (typeof AVENUE !== 'undefined') placeStreet(AVENUE.concat(MORE_STREET));
 /* 沿路還空著的地方補上街屋；附近本來就沒有房子的（橋、河邊、公園）不補 */
 /* 跨河的橋：兩旁是河面和河灘，沒有房子，橋上也不停車 */
 const wet = (x, y) => MAP.greens.some(g => g.w && x > (g.bb = g.bb || bbox(g.g))[0] && x < g.bb[2] && y > g.bb[1] && y < g.bb[3] && within(g.g, x, y));
@@ -1782,7 +1807,7 @@ function addRails() {
 function fillGaps() { let n = 0; for (const [R, tail] of MAP.routes.flatMap(r => r.tail ? [[r, 0], [r, 1]] : [[r, 0]])) { const at = alongRoute(R.id, tail), P = R.path; let L = 0; P.forEach((p, i) => { if (i) L += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); }); L /= MAP.unit;
   for (const side of [1, -1]) for (let m = tail ? Math.max(0, L - 95) : 200; m < (tail ? L + 40 : L - 25);) { const wm = 5 + hash(m, side) * 2.5, q = at(m + wm / 2), W = wm * MAP.unit, D = 11, nx = -Math.sin(q.a) * side, ny = Math.cos(q.a) * side, o = edgeOf(q, nx, ny, W) + (q.w >= 12 ? 2.4 : .8), x = q.x + nx * (o + D / 2), y = q.y + ny * (o + D / 2), a = side > 0 ? q.a + Math.PI : q.a, c = corners(x, y, a, W - .08, D), rc = obb(x, y, a, W + .3, D + .3); let ok = o < q.w / 2 + 30 && !besideSpan(x, y, 30) && !c.some(p => wet(...p));
     for (const u of [-.5, -.25, 0, .25, .5]) for (const v of [-.5, 0, .5]) if (ok && onRoad(x + Math.cos(a) * u * W - Math.sin(a) * v * D, y + Math.sin(a) * u * W + Math.cos(a) * v * D, .3)) ok = false;
-    if (ok) { const nb = [...around(houseIx, x, y, 26)].filter(h => !h.gone); if (nb.filter(h => Math.hypot(h.cx - x, h.cy - y) < 30).length < 3 || nb.some(h => inHouse(h.p, rc) || within(h.p, x, y) || inHouse(c.flat(), obb(h.cx, h.cy, 0, .5, .5)))) ok = false; }
+    if (ok) { const all = [...around(houseIx, x, y, 26)], nb = all.filter(h => !h.gone); const [rx, ry] = unzone(x, y), away = Math.abs(L - m), need = away < 220 && !(away < 40 && side === NEAR[R.id].side) && !MAP.greens.some(g => within(g.g, rx, ry)) ? 0 : 3; /* 店家前後兩百公尺圖資常缺房子，也要補；店這一側照街景，不亂補 */ if (all.filter(h => (!h.gone || h.was) && Math.hypot(h.cx - x, h.cy - y) < 30).length < need || nb.some(h => inHouse(h.p, rc) || within(h.p, x, y) || inHouse(c.flat(), obb(h.cx, h.cy, 0, .5, .5)))) ok = false; }
     if (ok) for (const k in sites) { const s = sites[k]; if (Math.hypot(s.x - x, s.y - y) < s.half + (tail ? 2 : 14)) ok = false; }
     if (!ok) { m += 1.5; continue; }
     for (const p of around(propIx, x, y, 12)) if (p.t !== 'G' && within(c.flat(), p.x, p.y)) p.gone = true;
@@ -1901,6 +1926,7 @@ function blocked(h, px, py) { // 從路面往鏡頭看，幾單位後撞到房�
   for (let i = 0; i < n; i += 2) { const j = (i + 2) % n, ax = g[i] - px, ay = g[i + 1] - py, bx = g[j] - px, by = g[j + 1] - py, ca = (ax - ay) / R2, cb = (bx - by) / R2; if ((ca > 0) === (cb > 0)) continue; const t = ca / (ca - cb), v = lerp((ax + ay) / R2, (bx + by) / R2, t); if (v > 0 && v < best) best = v; }
   return best;
 }
+const SEE_THRU = .36; // 擋住阿Q的房子剩多少不透明
 const MARK = new Float32Array(CV.w * CV.h);
 /* 汽機車（含路邊停的）：身體一半碰到邊緣時整台一起淡出，開進來時也一樣 */
 let shownCars = [], ghosts = [];
@@ -1934,12 +1960,10 @@ function drawCity(scene) { // { x, y, cat, sight:[{x,y}], shop, home, sky, time,
   for (const h of seen) {
     if (!h.sp) { if (budget-- <= 0) continue; const b = h.p.reduce((m, v, i) => { if (i % 2) return m; const x = v - h.cx, y = h.p[i + 1] - h.cy, u = (x - y) / R2 * PX, s = (x + y) / R2 * SIN * PX; m.x0 = Math.min(m.x0, u); m.x1 = Math.max(m.x1, u); m.y0 = Math.min(m.y0, s); m.y1 = Math.max(m.y1, s); return m; }, { x0: 0, x1: 0, y0: 0, y1: 0 }); const wide = h.spec ? 4 : 2; b.x0 -= wide * PX; b.x1 += wide * PX; b.y1 += (h.spec ? 2.4 : 1) * PX; b.y0 -= (h.h + 5) * COS * PX + PX; h.sp = capture(b, () => drawHouse(h)); h.used = ++bakes; h.sink = null; }
     let allow = h.spec && h.spec.bow || 99; /* bow：背對畫面又擋住隔壁店面的，壓到這個高度 */ for (const p of scene.sight) { const t = blocked(h, p.x, p.y); if (t < 40) allow = Math.min(allow, Math.max(1.1, t * tan30 - .3)); }
-    const long = h.half > 22, al = long ? 1 : houseShow(h, cx, cy, scene), low = h.low = Math.min(h.low ?? 99, allow), cut = h.spec && KINDS[h.spec.kind]?.cut, want = !h.nb && low < h.h ? (cut ? h.h + 5 : h.h - low) : 0; // 擋住阿Q而壓低的房子，離開畫面前不再彈回來。太長的（堤防、市場）一次放不下，照舊跟著地面淡
-    h.sink = scene.jump || h.sink === null || al === 0 ? want : h.sink + (want - h.sink) * Math.min(1, scene.dt * (scene.fast ? 9 : 2.4)); h.seen = time; h.drop = h.sp.top;
-    if (al > 0) { const [ox, oy, dd] = spotOf(h.cx, h.cy); const s = h.sp.top; layer.push([h, ox, oy, dd, long ? -1 : Math.min(1, al * 3), s - (s - h.sink) * ease(al)]);
-      if (cut && h.sink > .05) { if (!h.sc) { const b = { x0: -14 * PX, x1: 14 * PX, y0: -13 * PX, y1: 12 * PX }; h.sc = capture(b, () => cut(h)); } const k = ease(clamp(h.sink / (h.h * .8), 0, 1)) * ease(al); layer.push([h, ox, oy, dd + .02, Math.min(1, al * 3), h.sc.top * (1 - k), h.sc]); } } // 樓上收起來，換成只有店面和招牌的樣子
-  }
-  layer.sort((a, b) => (Math.abs(b[4]) >= 1) - (Math.abs(a[4]) >= 1) || a[3] - b[3]); for (const [h, ox, oy, dd, al, drop, alt] of layer) { if (!alt) h.drop = drop; stamp(alt || h.sp, ox, oy, dd, drop, CITY_R, 0, -1, al); } // 先畫不透明的，還在淡的由遠到近疊上去
+    const long = h.half > 22, al = long ? 1 : houseShow(h, cx, cy, scene), low = h.low = Math.min(h.low ?? 99, allow), hides = !h.nb && low < h.h, want = hides && (long || h.spec?.bow) ? h.h - low : 0; // 擋住阿Q的房子變半透明，離開畫面前不再變回來。太長的（堤防、市場）一次放不下，照舊跟著地面淡
+    h.sink = scene.jump || h.sink === null || al === 0 ? want : h.sink + (want - h.sink) * Math.min(1, scene.dt * (scene.fast ? 9 : 2.4)); h.seen = time; h.drop = h.sp.top; { const g = hides && !want ? SEE_THRU : 1; h.clear = scene.jump || h.clear === undefined || al === 0 ? g : h.clear + clamp(g - h.clear, -scene.dt * (scene.fast ? 6 : 1.6), scene.dt * (scene.fast ? 6 : 1.6)); }
+    if (al > 0) { const [ox, oy, dd] = spotOf(h.cx, h.cy); const s = h.sp.top; layer.push([h, ox, oy, dd, long ? -1 : Math.min(1, al * 3), s - (s - h.sink) * ease(al)]); } }
+  layer.sort((a, b) => (Math.abs(b[4]) >= 1) - (Math.abs(a[4]) >= 1) || a[3] - b[3]); const veil = []; for (const [h, ox, oy, dd, al, drop] of layer) { h.drop = drop; if (h.clear < .99 && al >= 0) { veil.push([h, ox, oy, dd, al * h.clear, drop]); if (drop < h.sp.top) castShade(h.sp, ox, oy, drop, al * h.clear); } else stamp(h.sp, ox, oy, dd, drop, CITY_R, 0, -1, al); } // 先畫不透明的，還在淡的由遠到近疊上去
   if (bakes > 190) { const old = houses.filter(h => h.sp).sort((a, b) => a.seen - b.seen).slice(0, 60); for (const h of old) h.sp = h.sc = null; bakes -= old.length; }
   for (const p of around(propIx, cx, cy, CITY_R)) {
     const r = Math.hypot(p.x - cx, p.y - cy); if (p.gone || r > CITY_R - .5) continue; const o = p.o || (p.o = PROPS[p.t](p)), sp = spriteFor(o.id, o.half, o.tall, o.draw), [ox, oy, dd] = spotOf(p.x, p.y); let up = 1; // 靠近邊緣時跟地面一起淡出，不往下沉
@@ -1956,15 +1980,22 @@ function drawCity(scene) { // { x, y, cat, sight:[{x,y}], shop, home, sky, time,
     const t = turnOf(q.a), st = J.green !== q.ax ? (time - J.t < 1.2 ? 1 : 0) : time - J.t > 1.4 ? 2 : 0, reach = Math.round(clamp(q.r.w * .42, 4, 8)), sp = spriteFor('g' + t + '_' + st + '_' + reach, reach + 1, 8, () => drawSignal(t * Math.PI * 2 / TURN, st, reach)), [ox, oy, dd] = spotOf(x, y); stamp(sp, ox, oy, dd, 0, CITY_R); }
   for (const k in sites) { const s = sites[k], r = Math.hypot(s.x - cx, s.y - cy); if (r > CITY_R + s.half * .6) continue; const al = houseShow(s, cx, cy, scene); if (al <= 0) continue; const sp = spriteFor(s.id, s.half, s.tall, () => { AA = true; s.draw(); AA = false; }), [ox, oy, dd] = spotOf(s.x, s.y); stamp(sp, ox, oy, dd + .3, sp.top * (1 - ease(al)), CITY_R, 0, -1, Math.min(1, al * 3)); if (night) pool(s.x - cx - Math.sin(s.a) * 1.5, s.y - cy + Math.cos(s.a) * 1.5, relief(s.x, s.y) - cz, s.w * .95, 2.2); }
   const c = scene.cat, mark = MARK; MARK.set(zb); FLOOR = relief(c.x, c.y) - cz; drawQ({ ...c, x: c.x - cx, y: c.y - cy, z: FLOOR }); FLOOR = 0;
-  applyShadows(); shadeEdges(groundZ); birds(time); FADE = CITY_R;
-  if (night) { for (const h of seen) if (h.sp && h.sink < 2 && h.half < 12 && h.show > .5) pool(h.cx - cx, h.cy - cy, relief(h.cx, h.cy) - cz, h.half + 1.6, 1.1); pool(c.x - cx, c.y - cy, relief(c.x, c.y) - cz, 3.6, 1.5); for (let i = 0; i < zb.length; i++) if (zb[i] !== mark[i]) light[i] = 2; }
+  applyShadows(); shadeEdges(groundZ); if (night) for (let i = 0; i < zb.length; i++) if (zb[i] !== mark[i]) light[i] = 2;
+  for (const [h, ox, oy, dd, al, drop] of veil.sort((a, b) => a[3] - b[3])) if (drop < h.sp.top) seeThru(h.sp, ox, oy, dd, drop, al); if (veil.length) { const p = project(c.x - cx, c.y - cy, relief(c.x, c.y) - cz + 1.2); layVeil(p.sx, p.sy); } birds(time); FADE = CITY_R;
+  if (night) { for (const h of seen) if (h.sp && h.sink < 2 && h.clear > .9 && h.half < 12 && h.show > .5) pool(h.cx - cx, h.cy - cy, relief(h.cx, h.cy) - cz, h.half + 1.6, 1.1); pool(c.x - cx, c.y - cy, relief(c.x, c.y) - cz, 3.6, 1.5); }
   grade(sky.mul, sky.night); const day = clamp(1 - sky.night * 1.6, 0, 1);
   if (day > .02) { const warm = clamp((.93 - sky.mul[2]) / .2, 0, 1); sunny(day, warm, time, mark); motes(day, time);
     for (const v of cars) { const q = Math.sin(time * 1.3 + v.k * 40 + v.L * 7); if (q < .82 || v.show < 1 || Math.hypot(v.x - cx, v.y - cy) > CITY_R * .75) continue; const p = project(v.x - cx, v.y - cy, relief(v.x, v.y) - cz + 1.5); glint(p.sx, p.sy, q > .94 ? 3 : 2); } }
 }
 
 /* ---------- 停放的東西：不擋路線、不卡房子、路口十公尺內不停車 ---------- */
-const CLEARED = clearSpans(), FILLED = fillGaps(); dressAll(); // 沿路店家排好後，補空地，再替其餘街屋分配房型
+const CLEARED = clearSpans();
+{ // 圖資裡壓到車道或阿Q路線的房子先拿掉，空位才補得到
+  const drop = h => { h.gone = true; h.was = 1; };
+  for (const r of MAP.routes) { const P = makePath(r); for (let d = 0; d < P.len; d += .8) { const q = P.at(d), n = P.at(d + 1), b = obb(q.x, q.y, Math.atan2(n.y - q.y, n.x - q.x), 1.2, .5); for (const h of around(houseIx, q.x, q.y, 2)) if (!h.gone && inHouse(h.p, b)) drop(h); } }
+  for (const r of MAP.roads) if (r.m && !r.b) for (let d = 1; d < r.L; d += 3) { const p = roadAt(r, d), h2 = r.w / 2 - 2.2; for (const o of [-h2, -h2 / 2, 0, h2 / 2, h2]) { const x = p.x - Math.sin(p.a) * o, y = p.y + Math.cos(p.a) * o; for (const h of around(houseIx, x, y, 1)) if (!h.gone && within(h.p, x, y)) drop(h); } }
+}
+const FILLED = fillGaps(); dressAll(); // 沿路店家排好後，補空地，再替其餘街屋分配房型
 const WALKS = {}; for (const r of MAP.routes) { const P = WALKS[r.id] = makePath(r); for (let d = 0; d < P.len; d += .8) { const q = P.at(d), n = P.at(d + 1), c = obb(q.x, q.y, Math.atan2(n.y - q.y, n.x - q.x), 1.8, 1); for (const p of around(propIx, q.x, q.y, 5)) if (!p.gone && !(p.o && p.o.keep) && touch(p.t === 'b' ? obb(q.x, q.y, 0, 1.2, 1.2) : c, propBox(p))) p.gone = true; for (const h of around(houseIx, q.x, q.y, 2)) if (!h.gone && inHouse(h.p, obb(q.x, q.y, Math.atan2(n.y - q.y, n.x - q.x), 1.2, .5))) h.gone = true; } }
 addRails(); // 清完阿Q的路線才補
 for (const r of MAP.roads) if (r.m && !r.b) for (let d = 1; d < r.L; d += 3) { const p = roadAt(r, d), h2 = r.w / 2 - 2.2; for (const o of [-h2, -h2 / 2, 0, h2 / 2, h2]) { const x = p.x - Math.sin(p.a) * o, y = p.y + Math.cos(p.a) * o; for (const h of around(houseIx, x, y, 1)) if (!h.gone && within(h.p, x, y)) h.gone = true; } } // 圖資裡壓到車道的房子
