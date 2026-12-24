@@ -548,8 +548,8 @@ function grade(m, night) {
   const tone = (c, i, ix, iy) => { if (c >>> 24 === 254) return night > .3 ? [c & 255, c >> 8 & 255, c >> 16 & 255] : [lutDay[(c & 255) * .3 + 62 | 0], lutDay[256 + ((c >> 8 & 255) * .3 + 88 | 0)], lutDay[512 + ((c >> 16 & 255) * .3 + 104 | 0)]]; const t = night > .15 && light[i] > bayerAt(ix, iy) ? lutGlow : lutDay; return [t[c & 255], t[256 + (c >> 8 & 255)], t[512 + (c >> 16 & 255)]]; };
   for (let iy = 0, i = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++, i++) { let c = pix[i]; if (zb[i] < -1e8) { pix[i] = 0; continue; }
     if (cars && cars.al[i] > 0 && cars.z[i] === zb[i]) { // 整台車同一個透明度，後面的街景照樣看得到
-      const a = cars.al[i], b = (cars.ua[i] >= 0 ? cars.ua[i] : rim(ix, iy, cars.uz[i])) * (1 - a), A = a + b, p = tone(c, i, ix, iy), q = b > .002 ? tone(cars.under[i], i, ix, iy) : p, m = n => (p[n] * a + q[n] * b) / A | 0; pix[i] = ((A * (iy < 40 ? iy / 40 : 1) * 255 | 0) << 24 | m(2) << 16 | m(1) << 8 | m(0)) >>> 0; continue; }
-    const fu = (ix - OX) / S, fv = (iy - OY) / S * SIN + zb[i] * COS, gv = fv > 0 ? Math.max(0, (iy - OY) / (S * SIN)) : fv, fr = Math.sqrt(fu * fu + gv * gv); let al = 255; if (fr > F0) { const e = clamp((FADE - fr) / F1, 0, 1); al = e * e * (3 - 2 * e) * 255 | 0; } if (cars && cars.hz[i] === zb[i]) al = cars.ha[i] * Math.min(1, ix / 36, (W - 1 - ix) / 36) * 255 | 0; if (iy < 40) al = al * iy / 40 | 0; const hi = al << 24;
+      const a = cars.al[i], b = (cars.ua[i] >= 0 ? cars.ua[i] : rim(ix, iy, cars.uz[i])) * (1 - a), A = a + b, p = tone(c, i, ix, iy), q = b > .002 ? tone(cars.under[i], i, ix, iy) : p, m = n => (p[n] * a + q[n] * b) / A | 0; pix[i] = ((A * Math.min(1, iy / 40, (H - 1 - iy) / 70) * 255 | 0) << 24 | m(2) << 16 | m(1) << 8 | m(0)) >>> 0; continue; }
+    const fu = (ix - OX) / S, fv = (iy - OY) / S * SIN + zb[i] * COS, gv = fv > 0 ? Math.max(0, (iy - OY) / (S * SIN)) : fv, fr = Math.sqrt(fu * fu + gv * gv); let al = 255; if (fr > F0) { const e = clamp((FADE - fr) / F1, 0, 1); al = e * e * (3 - 2 * e) * 255 | 0; } if (cars && cars.hz[i] === zb[i]) al = cars.ha[i] * Math.min(1, ix / 36, (W - 1 - ix) / 36) * 255 | 0; if (iy < 40 || iy > H - 72) al = al * Math.min(1, iy / 40, (H - 1 - iy) / 70) | 0; /* 上下緣慢慢淡掉，不切平 */ const hi = al << 24;
     if (c >>> 24 === 254 && night > .3) { pix[i] = (c & 0xffffff | hi) >>> 0; continue; }
     if (c >>> 24 === 254) { pix[i] = (hi | lutDay[512 + ((c >> 16 & 255) * .3 + 104 | 0)] << 16 | lutDay[256 + ((c >> 8 & 255) * .3 + 88 | 0)] << 8 | lutDay[(c & 255) * .3 + 62 | 0]) >>> 0; continue; }
     const t = night > .15 && light[i] > bayerAt(ix, iy) ? lutGlow : lutDay; pix[i] = (hi | t[512 + (c >> 16 & 255)] << 16 | t[256 + (c >> 8 & 255)] << 8 | t[c & 255]) >>> 0; }
@@ -925,16 +925,18 @@ function car(F, p, r, c) { F.box(p, r, 1.75, 3.5, .3, .95, c); F.box(p, r - .2, 
 const awning = (F, p0, p1, z, reach, c1, c2, step = .6) => { for (let k = 0; k <= 14; k++) F.wall(p0, p1, k / 14 * reach, z - k * .05, z + .1 - k * .05, a => Math.floor(a / step) % 2 ? c1 : c2, 3.2); F.wall(p0, p1, reach + .02, z - 1.0, z - .62, a => Math.floor(a / step) % 2 ? c1 : c2); };
 
 const FRONTS = {
-  laotai: { w: 8.4, d: 7, tall: 11, draw(F) { // 綠底白字、陽台盆栽、銀色排煙管
-    const sign = mark('老泰羊肉店', .3, 3.25, 1.5), W = 8.4;
-    F.box(0, -3.5, W, 7, 0, 9.4, (a, z) => z % .98 < .07 ? C.tileL : C.tile, C.conc, [(a, z) => {
+  laotai: { w: 8.4, d: 7, tall: 13.6, draw(F) { // 綠底白字、陽台盆栽、銀色排煙管
+    const sign = mark('老泰羊肉店', .25, 3.28, 1.44), W = 8.4;
+    F.box(0, -3.5, W, 7, 0, 12, (a, z) => z % .98 < .07 ? C.tileL : C.tile, C.conc, [(a, z) => {
       if (z < 3) { if (a < .35 || W - a < .35) return C.tileL; if (a < 1.6) return shutter(z); if (rect(a, z, 1.8, 0, W - .4, 2.9)) return z > 2.5 ? C.dark2 : (rect(a, z, 3, 1, 4.6, 1.2) || rect(a, z, 5, .9, 7.2, 1.15)) ? C.steel : rect(a, z, 2.3, 1.7, 7.4, 2.3) ? C.warm : z < .9 && a > 3 && a < 7.2 ? [120, 124, 128] : C.dark2; return C.dark; }
       if (z < 5) return C.green; if (z < 5.5) return C.conc;
-      if (z < 7.6) return a % 2.8 < .3 ? C.tile : C.dark; if (z < 8.1) return C.conc; return windowAt(a, z, 1, 8.2, 7.4, 9.2) || C.tile; }]);
+      const u = a % 4.1, col = u < .3 || a > W - .3; if (z < 7.7) return col ? C.tile : z > 7.45 ? C.conc : u > 2.7 && z > 6.2 && z < 6.9 && a < 4.1 ? [200, 200, 194] : C.dark; if (z < 8.1) return C.conc; // 二樓盆栽、三樓白色陽台和圓拱
+      if (col) return C.tile; if (z < 11.7 && z > 8.1) { const top = 10.1, d = z > top ? Math.hypot((u - 2.2) / 1.85, (z - top) / 1.45) : 0; if (d > 1) return C.cream; if (d > .93) return C.tileL; return z > 10.5 ? [206, 200, 188] : u % 1.3 < .1 ? [96, 90, 86] : hash(Math.floor(a / 1.3), 5) > .7 ? C.warm : [62, 60, 68]; } return C.cream; }]);
+    for (const p of [-2, 2.1]) { F.box(p, .35, 3.4, .7, 8, 9.05, (a, z) => z < 8.12 || noise(a * 2 + p, z * 3) > .72 ? [198, 196, 188] : [224, 222, 214], [210, 208, 200]); for (let k = 0; k <= 8; k++) F.rod([p - 1.6 + k * .4, .62, 9.05], [p - 1.6 + k * .4, .62, 9.5], .035, [112, 84, 66]); F.rod([p - 1.65, .62, 9.5], [p + 1.65, .62, 9.5], .05, [112, 84, 66]); }
     F.box(-.25, .16, 7.6, .3, 3.05, 4.95, C.green, C.green, [(a, z) => sign(a, z) ? C.white : z < 3.15 || z > 4.85 ? [30, 96, 56] : C.green]);
-    F.rod([3.75, .5, 2.6], [3.75, .5, 9.6], .36, C.steel); F.ell(3.75, .5, 2.4, [.36, .36, .4], [120, 124, 130]);
+    F.rod([4.08, .42, 2.6], [4.08, .42, 12.3], .22, C.steel); F.ell(4.08, .42, 2.4, [.27, .27, .32], [120, 124, 130]);
     F.box(-.4, .2, 6.6, .5, 5.2, 5.5, C.conc); for (const p of [-3, -2.1, -1.2, -.3, .7, 1.7]) pot(F, p, .3, 5.5, 1.25);
-    bucket(F, -3.6, 1.2, [222, 104, 48]); bucket(F, -2.8, 1.5, [54, 104, 178]); bucket(F, -2.1, 1.1, [232, 128, 140], .26); bucket(F, 1, 1.2, [46, 96, 176], .4); bucket(F, 1.9, 1, [214, 70, 58], .3); person(F, -1.1, .7, [44, 122, 142]); } },
+    bucket(F, -5.5, .75, [226, 104, 44], .42); bucket(F, -5.1, 1.5, [206, 62, 48], .36); bucket(F, -3.6, 1, [222, 104, 48]); bucket(F, -2.8, 1.5, [54, 104, 178]); bucket(F, -2.1, 1.1, [232, 128, 140], .26); bucket(F, 1, 1.2, [46, 96, 176], .4); bucket(F, 1.9, 1, [214, 70, 58], .3); person(F, -1.1, .7, [44, 122, 142]); } },
   minsheng: { w: 13, d: 6.5, tall: 9.6, draw(F) { // 平房、藍底「意麵」、右邊綠鐵皮高樓
     const s1 = mark('意麵', .35, 3.7, 1.95), s2 = down('魯味', 4.55, 4.75, 1), s3 = mark('軟骨飯', .5, 3.4, 1.3), s4 = down('意麵魯味', .08, 5.05, .62);
     F.box(4.4, -3.25, 4.6, 6.5, 0, 8.8, (a, z) => a % .45 < .1 ? C.greenD : C.greenT, C.greenD, [(a, z) => z < 2.7 ? (a < .3 || a > 4.3 ? C.conc : rect(a, z, .4, .9, 2, 1.6) ? C.red : z > 2 ? C.warm : C.dark2) : z < 5.6 ? C.woodD : a % .45 < .1 ? C.greenD : C.greenT]);
@@ -1133,7 +1135,7 @@ const DISH = { laotai: '羊肉意麵套餐', minsheng: '乾意麵和滷味', aya
 // side：從家裡走過去時店在右手邊 1／左手邊 -1；turn：鏡頭看店的角度，正的會看到右側牆、負的看到左側牆
 const NEAR = {
   laotai: { side: 1, turn: .5, L: [
-    { w: 5.5, d: 11, fl: 4, wall: [214, 208, 200], tile: 1, base: 'shut', win: 'band', fascia: ['水餃專賣店', [232, 170, 184], [92, 84, 160]], blades: [[.88, '水餃', [236, 180, 192], [92, 84, 160], 1.4, 5.4]] },
+    { w: 5.5, d: 11, fl: 4, wall: [226, 222, 212], kind: 'icefairy', bikes: 2, blades: [[.92, '冰仙的店', [224, 132, 156], [255, 248, 196], 1.5, 5.3]] },
     { w: 5.5, d: 11, fl: 4, wall: [206, 198, 184], base: 'arcade', win: 'bars', awn: [58, 84, 76], blades: [[.5, '手作', [236, 238, 234], [60, 78, 96], 1.6, 3.8]] },
     { w: 5.5, d: 10, fl: 3, wall: [142, 112, 92], base: 'shut', win: 'bars', stain: .6 },
     { w: 6, d: 11, fl: 4, wall: [186, 180, 170], base: 'open', win: 'band', ac: 2 } ], R: [
@@ -1690,6 +1692,20 @@ KINDS.noodle = (F, s, w, d, D, H) => {
   F.box(w / 2 - 1.65, D + 1.75, .46, .46, .42, .5, [70, 150, 196], [92, 172, 214]); for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) F.rod([w / 2 - 1.65 + a, D + 1.75 + b, 0], [w / 2 - 1.65 + a, D + 1.75 + b, .45], .04, [70, 150, 196]);
   for (let k = 0; k < 7; k++) F.ell(w / 2 - 1.62, D + .75, .1 + k * .14, [.24 - k * .03, .24 - k * .03, .09], k === 3 || k === 4 ? [240, 236, 226] : [226, 96, 48]);
   F.box(-w / 2 + .75, D + .5, 1, .5, 0, .85, (u, z) => u % .3 < .06 || z % .28 < .06 ? [110, 48, 38] : [150, 66, 50], [120, 56, 44]); F.box(-w / 2 + .1, D + .55, .7, .1, 0, 1.15, [196, 204, 206], [176, 184, 186]); pot(F, -w / 2 - .4, D + .2, 0, .9);
+};
+/* 老泰羊肉左邊的冰仙模型專賣店：白色長條磚、大片玻璃窗、粉紅招牌 */
+KINDS.icefairy = (F, s, w, d, D, H) => {
+  const wh = [226, 222, 212], gr = [204, 199, 188], br = (u, z) => z % .24 < .045 || (u + (Math.floor(z / .24) & 1) * .45) % .9 < .04 ? gr : wh, fr = [206, 196, 158], pk = [222, 122, 146], nv = [52, 54, 140], cr = [255, 248, 196];
+  const toys = (u, z) => { const q = z % .56, c = Math.floor(u / .36), k = hash(c, Math.floor(z / .56)); return q < .07 ? [196, 200, 204] : q < .14 + k * .3 && Math.abs(u % .36 - .18) < .13 ? [[222, 70, 66], [246, 206, 70], [70, 130, 206], [240, 240, 236], [96, 176, 120], [236, 140, 170]][Math.floor(k * 6)] : lamp(255, 238, 196); }; // 玻璃櫃裡一排排模型
+  F.box(0, 0, w, d, 0, H, wh, [176, 172, 164], [(u, z) => {
+    if (z < 3) { if (u < 1 || w - u < .8) return br(u, z); if (z > 2.7) return [92, 86, 84]; if (u > w - 2.4) return shutter(z); return u % 1.9 < .08 || z > 2.5 ? [110, 108, 106] : z < .3 ? [120, 112, 104] : toys(u, z); }
+    const n = Math.floor((z - 3) / LEVEL), v = z - 3 - n * LEVEL, a = u - .75, W1 = w - 1.6; if (n > 2 || a < 0 || a > W1 || v < .75 || v > 2.6) return v < .1 ? [168, 164, 156] : br(u, z);
+    if (a < .1 || a > W1 - .1 || v < .85 || v > 2.5 || Math.abs(v - 1.98) < .06 || Math.abs(a - 1) < .06) return fr; if (v > 1.98 && (a - 1) % 1.05 < .09) return fr; return hash(n, 9) > .7 && a > 1 ? lamp(255, 232, 176) : v > 1.98 ? [104, 128, 146] : a > 2 + v * .8 && a < 2.9 + v * .8 ? [112, 140, 164] : [82, 108, 136]; }, br, br, br]);
+  for (const [p, r, a, b] of [[0, D - .1, w, .2], [w / 2 - .1, 0, .2, d], [-w / 2 + .1, 0, .2, d]]) F.box(p, r, a, b, H, H + .45, gr, wh);
+  const t1 = mark('冰仙', 1.86, 3.78, 1.02), t2 = mark('專賣店', 5.2, 3.86, .74), a1 = mark('卡漫精品', 4, 4.4, .27), a2 = mark('轉蛋模型', 4, 3.86, .27), bb = mark('冰仙的店', .3, 4.12, .31), tex = (u, z) => { if (z < 3.5) return nv; const e = Math.hypot((u - .92) / .8, (z - 4.27) / .42); if (e < 1 || Math.abs(u - .75 - (z - 3.65) * .4) < .1 && z > 3.62 && z < 4) return bb(u, z) ? C.white : nv; for (const [y, f] of [[4.53, a1], [3.99, a2]]) if (u > 3.94 && u < 5.14 && Math.abs(z - y) < .22) return f(u, z) ? [190, 84, 112] : cr; return t1(u, z) || t2(u, z) ? cr : u < .07 || w - .1 - u < .07 || z > 4.93 ? [236, 226, 226] : pk; }; tex.aa = true;
+  F.box(0, D + .18, w - .1, .36, 3.05, 5, pk, [230, 170, 184], [tex, pk, pk, pk]);
+  for (const b of s.blades) blade(F, (b[0] - .5) * w, D, b);
+  for (const [p, r, c] of [[-w / 2 + 1.5, .5, [230, 230, 226]], [-w / 2 + 2.3, .45, [206, 60, 70]]]) { F.box(p, D + r, .62, .6, 0, 1.75, (u, z) => z > .85 ? (hash(Math.floor(u / .14), Math.floor(z / .14)) > .5 ? [[240, 200, 70], [90, 160, 214], [232, 110, 130]][Math.floor(hash(Math.floor(u / .14), Math.floor(z / .14) + 4) * 3)] : [214, 230, 236]) : Math.hypot(u - .31, z - .45) < .13 ? [70, 70, 76] : c, c); } // 門口兩台扭蛋機
 };
 KINDS.levee.h = 5; KINDS.park.h = 4.6; KINDS.gas.h = 5.7; KINDS.lot.h = 2.4; KINDS.hoard.h = 3.4; KINDS.shed.h = 3.4;
 const BITS = []; // 不屬於房子的東西：招牌鐵架、牌樓、休旅車…
