@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Qber-Eats">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>window.PUSH = {"url":"https://qber-eats-bell.qber-eats.workers.dev/","key":"BH8j6gaRd-DXLVpvQmKoleDnVdcuXaVjlIYsqdFjMgR_WYRobs1A5PyqRVZY05ElkBSx0UAxrSKgB4FBHJ9Gle4"};</script>
 <title>Qber-Eats</title>
 <meta name="description" content="超Q快送">
 <meta property="og:type" content="website">
@@ -95,6 +96,7 @@ SOFTWARE.
   .low #bar { left: auto; right: max(16px, env(safe-area-inset-right)); transform: none; width: auto; max-width: 46vw; text-align: right; bottom: 48px; } .low #rates { justify-content: flex-end; } .low #rates button { padding: 6px 9px; min-height: 36px; } .low #speed { min-width: 96px; } .low #top { top: 8px; } .low #map { top: 6px; } .low #map, .low #map canvas { width: 84px; } .low #map canvas { height: 84px; } .low #gear span, .low #where { display: none; } .low #tools { margin-top: 4px; } .low #say { margin-bottom: 6px; }
   @media (max-width: 520px) { #gear span { display: none; } #menu ul { grid-template-columns: 1fr; } #map, #map canvas { width: 104px; } #map canvas { height: 104px; } }
   body.home #c { touch-action: none; }
+  #bell { display: block; margin: 0 auto 10px; } #bell[hidden] { display: none; }
   #race-go { position: relative; } #race-go .spark { display: none; position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; pointer-events: none; overflow: visible; } #race-go.pop .spark { display: block; }
   #race-go.pop { z-index: 1; animation: rg-in .48s steps(8) .5s both; } #race-go.pop::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 42%, #ffd36a 42% 48%, transparent 48% 51%, #f58a2c 51% 54%, transparent 54%) 100% 0 / 300% 100% no-repeat; animation: rg-glint .6s steps(12) 1.3s both; }
   #race-go .spark path { fill: none; stroke: #f58a2c; stroke-width: 3; stroke-dasharray: 10 20; stroke-dashoffset: 10; } #race-go .spark .b { stroke: #ffc93c; stroke-width: 2; } #race-go .spark .s { fill: #ffc93c; stroke: var(--ink); stroke-width: 1; stroke-dasharray: none; opacity: 0; transform-box: fill-box; transform-origin: center; }
@@ -109,6 +111,7 @@ SOFTWARE.
 <div id="bar" class="at">
   <div><p id="say" role="status" aria-live="polite"></p></div>
   <button id="order" type="button">點餐</button><button id="take" type="button" hidden>收下餐點</button>
+  <button id="bell" type="button" hidden>到家時通知我</button>
   <div id="rates" role="group" aria-label="時間快慢" hidden><button id="speed" type="button" aria-pressed="false">加速：關</button><button id="goshop" data-rate="-1" type="button">直接到餐廳</button><button data-rate="0" type="button">直接到家</button></div>
 </div>
 <div id="foot" class="at"><button id="info" type="button">日記與說明</button><span>地圖 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a></span></div>
@@ -2213,6 +2216,48 @@ const RACE = (() => {
 </script>
 <script>
 'use strict';
+// 到家通知：把到家時間交給伺服器，時間到由手機跳通知，遊戲關著也會響。只有公開網頁有 PUSH 設定，其他版本用原本的分頁通知
+const BELL = (() => {
+  const C = window.PUSH && PUSH.url ? PUSH : null, able = !!C && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, KEY = 'aq-push';
+  let sub = null, busy = false, sent = 0, timer = 0, note = '', ready = null; const get = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } }, set = v => { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch { /* 沒關係 */ } };
+  const on = () => able && get() && Notification.permission === 'granted' && !!sub;
+  const post = (what, at) => fetch(C.url, { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ do: what, at, sub: sub.toJSON() }) }).then(r => { if (!r.ok) throw new Error(r.status); });
+  const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const due = () => { const t = save.trip; return t && !t.done && plan ? Math.max(Date.now(), t.at) + (plan.T - t.sim - Math.max(0, Date.now() - t.at) / 1000 * t.rate) / t.rate * 1000 + 4000 : 0; }; // 多留 4 秒：遊戲開著時會先取消，不重複打擾
+  async function send() { // 到家時間有變才送
+    clearTimeout(timer); timer = 0; if (!on()) return; const at = Math.round(due()); if (!at) { if (sent) { sent = 0; post('cancel').catch(() => {}); } return; } if (Math.abs(at - sent) < 3000) return;
+    const was = sent; sent = at; try { if (window.caches) caches.open('aq-bell').then(c => c.put('shop', new Response(plan.r.name))).catch(() => {}); await post('arrive', at); note = ''; } catch { sent = was; note = '通知沒有設定成功，請確認網路'; clearTimeout(timer); timer = setTimeout(send, 15000); } show();
+  }
+  const plan2 = () => { if (!able) return; clearTimeout(timer); timer = setTimeout(send, 350); };
+  async function turnOn() {
+    if (busy) return; busy = true; note = ''; show();
+    try {
+      if (await Notification.requestPermission() !== 'granted') return; const reg = await ready;
+      sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(C.key) }); set(true); await post('hello'); sent = 0; await send();
+    } catch { set(false); note = '沒有開成功，請再按一次'; } finally { busy = false; show(); }
+  }
+  async function turnOff() { if (sub) post('cancel').catch(() => {}); sent = 0; set(false); show(); }
+  function show() {
+    const b = $('notify'), q = $('bell'), p = 'Notification' in window ? Notification.permission : ''; let t, off = false;
+    if (!C) { t = !p ? '這個瀏覽器不支援通知' : p === 'granted' ? '通知已開啟（分頁要開著）' : p === 'denied' ? '通知被瀏覽器封鎖了' : '到家時通知我（分頁要開著）'; off = !p; }
+    else if (!able) { t = ios && !app ? '想收到家通知，請先用 Safari 加入主畫面' : '這個瀏覽器不支援通知'; off = true; }
+    else if (busy) { t = '設定中……'; off = true; } else if (note) t = note; else if (p === 'denied') { t = ios ? '通知被關掉了，請到手機「設定」的「通知」打開' : '通知被瀏覽器封鎖了'; off = true; } else t = on() ? '到家通知：開（按一下關閉）' : '到家時通知我';
+    text('notify', t); b.disabled = off; q.hidden = !(able && G.mode === 'trip' && !on() && p !== 'denied'); if (!q.hidden) { text('bell', busy ? '設定中……' : note || '到家時通知我'); q.disabled = busy; }
+  }
+  function wire() {
+    const go = () => { if (!C) { if ('Notification' in window) Notification.requestPermission().then(show); } else if (on()) { note ? send() : turnOff(); } else turnOn(); }; $('notify').addEventListener('click', go); $('bell').addEventListener('click', go);
+    if (able) { ready = navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready); ready.then(r => r.pushManager.getSubscription()).then(s => { sub = s; if (!s) set(false); show(); plan2(); }).catch(() => show()); addEventListener('pagehide', () => timer && send()); document.addEventListener('visibilitychange', () => document.hidden && timer && send()); }
+    show();
+  }
+  /* 到家的瞬間：遊戲開在眼前就取消推播；在背景就讓推播來通知 */
+  const home = () => { if (on()) { if (!document.hidden) { sent = 1; send(); } return true; } return false; };
+  return { wire, show, home, plan: plan2 };
+})();
+
+</script>
+<script>
+'use strict';
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const KIND = { laotai: 'food', minsheng: 'food', ayao: 'cake', zhacai: 'food', qiaowei: 'cake', brian: 'tea', tian: 'tea', chamo: 'tea' };
 const SHOPS = MAP.routes.map(r => ({ ...r, kind: KIND[r.id] }));
@@ -2259,7 +2304,7 @@ const speak = v => { text('say', v); $('say').hidden = !v; }; // 下方只放阿
 const text = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
 function setMode(m) {
   G.mode = m; G.jump = true; G.zooming = 0; fit();
-  $('map').hidden = $('rates').hidden = m !== 'trip'; $('order').hidden = m !== 'home'; $('take').hidden = m !== 'arrived'; $('race-go').hidden = m !== 'trip'; $('where').textContent = $('clock').textContent = ''; document.title = 'Qber-Eats';
+  $('map').hidden = $('rates').hidden = m !== 'trip'; $('order').hidden = m !== 'home'; $('take').hidden = m !== 'arrived'; $('race-go').hidden = m !== 'trip'; BELL.show(); $('where').textContent = $('clock').textContent = ''; document.title = 'Qber-Eats';
   if (m !== 'trip') zoomText(); if (m === 'home') { const n = Object.values(save.count).reduce((a, b) => a + b, 0); text('title', n ? '阿Q盯著你，等著你說下一單～' : '阿Q準備好了，想吃什麼跟牠說，牠去幫你買～'); speak(''); }
   if (m === 'arrived') { text('title', '阿Q把' + plan.r.name + '買回來了～先摸摸牠的頭，再開動吧。'); speak('「喵嗚～」'); document.title = '阿Q到家了！'; }
   if (m === 'trip') { popRace(); speak(''); drawMapBase(); setRate(save.trip.rate); }
@@ -2269,15 +2314,15 @@ function popRace() { const b = $('race-go'); clearTimeout(popRace.t); b.classLis
 const fade = async f => { $('c').classList.add('fade'); await new Promise(r => setTimeout(r, 360)); f(); $('c').classList.remove('fade'); };
 function order(id) {
   if (G.mode !== 'home' || G.leaving) return; $('menu').close(); plan = planOf(id); G.leaving = 1; G.leftAt = Date.now(); $('order').hidden = true; if (save.zoom) { out.classList.add('glide'); fit(); setTimeout(() => out.classList.remove('glide'), 400); } text('title', '阿Q背起保溫箱，出門幫你買' + plan.r.name + '囉～'); speak('「喵～」');
-  save.trip = { id, sim: 0, at: Date.now() + 3000, rate: 1, began: Date.now() }; store();
+  save.trip = { id, sim: 0, at: Date.now() + 3000, rate: 1, began: Date.now() }; store(); BELL.plan();
 }
 /* 同一顆按鈕：去程是「直接到餐廳」，到了店門口變成「立刻領餐」 */
 function shopButton() { const t = save.trip.sim, b = $('goshop'), v = t < plan.seg[1].t ? '直接到餐廳' : t < plan.seg[2].t ? '立刻領餐' : '已領餐'; text('goshop', v); b.disabled = t >= plan.seg[2].t; }
-function setRate(r) { sync(); const q = plan.seg[1]; if (r === -1 && performance.now() - (setRate.at || -1e4) < 700) return; if (r === -1) setRate.at = performance.now(); /* 連點兩下不會直接跳過等餐 */ if (r === 0) save.trip.sim = plan.T; else if (r === -1) { const go = [q.t, plan.seg[2].t].find(t => save.trip.sim < t); if (go !== undefined) { save.trip.sim = go; save.trip.at = Date.now(); save.trip.rate = 1; } } else save.trip.rate = r; store(); const v = save.trip.rate; text('speed', '加速：' + (v > 1 ? v + ' 倍' : '關')); $('speed').setAttribute('aria-pressed', String(v > 1)); shopButton(); zoomText(); }
+function setRate(r) { sync(); const q = plan.seg[1]; if (r === -1 && performance.now() - (setRate.at || -1e4) < 700) return; if (r === -1) setRate.at = performance.now(); /* 連點兩下不會直接跳過等餐 */ if (r === 0) save.trip.sim = plan.T; else if (r === -1) { const go = [q.t, plan.seg[2].t].find(t => save.trip.sim < t); if (go !== undefined) { save.trip.sim = go; save.trip.at = Date.now(); save.trip.rate = 1; } } else save.trip.rate = r; store(); const v = save.trip.rate; text('speed', '加速：' + (v > 1 ? v + ' 倍' : '關')); $('speed').setAttribute('aria-pressed', String(v > 1)); shopButton(); zoomText(); BELL.plan(); }
 function sync() { const t = save.trip, now = Date.now(); if (!t || RACE.on || now < t.at) return; t.sim = Math.min(plan.T, t.sim + (now - t.at) / 1000 * t.rate); t.at = now; }
 function arrive() {
   save.trip.done = true; store(); setMode('arrived'); chime();
-  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') try { new Notification('阿Q到家了！', { body: plan.r.name + '買回來了～' }); } catch { /* 手機瀏覽器需要推播服務 */ }
+  if (!BELL.home() && document.hidden && 'Notification' in window && Notification.permission === 'granted') try { new Notification('阿Q到家了！', { body: plan.r.name + '買回來了～' }); } catch { /* 手機瀏覽器需要推播服務 */ }
 }
 function take() { const r = plan.r; save.count[r.id] = (save.count[r.id] || 0) + 1; save.log.unshift({ n: r.name, t: Date.now() }); save.log.length = Math.min(save.log.length, 20); save.trip = null; store(); setMode('home'); text('title', '阿Q分到一小口，滿足地舔了舔嘴，看起來還能再跑一趟～'); }
 
@@ -2377,10 +2422,10 @@ $('rates').addEventListener('click', e => { if (e.target.dataset.rate) setRate(+
 $('info').addEventListener('click', () => { $('log').replaceChildren(...(save.log.length ? save.log.slice(0, 8).map(l => `${new Date(l.t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}　${l.n}`) : ['還沒出門過呢，來點第一單吧～']).map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); $('about').showModal(); });
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
-const bell = $('notify'); function bellText() { if (!('Notification' in window)) { bell.textContent = '這個瀏覽器不支援通知'; bell.disabled = true; } else bell.textContent = Notification.permission === 'granted' ? '通知已開啟（分頁要開著）' : Notification.permission === 'denied' ? '通知被瀏覽器封鎖了' : '到家時通知我（分頁要開著）'; } bellText(); bell.addEventListener('click', () => Notification.requestPermission().then(bellText));
+BELL.wire();
 
 /* ---------- 開始 ---------- */
-addEventListener('resize', fit); fit(); RACE.wire({ can: () => G.mode === 'trip' && !!save.trip && !G.zooming, pause() { sync(); store(); text('race-back', whereIs(plan, save.trip.sim).s.shop ? '回到店門口' : '回到路上'); }, resume() { const T = save.trip; if (T) { const now = Date.now(); if (whereIs(plan, T.sim).s.shop) T.sim = Math.min(plan.seg[2].t, T.sim + Math.max(0, now - T.at) / 1000 * T.rate); /* 等餐的時間照算，但會等你比完才出發 */ T.at = now; store(); } last = performance.now(); } }); // 比賽時外送暫停，回來從同一個位置繼續
+addEventListener('resize', fit); fit(); RACE.wire({ can: () => G.mode === 'trip' && !!save.trip && !G.zooming, pause() { sync(); store(); text('race-back', whereIs(plan, save.trip.sim).s.shop ? '回到店門口' : '回到路上'); }, resume() { const T = save.trip; if (T) { const now = Date.now(); if (whereIs(plan, T.sim).s.shop) T.sim = Math.min(plan.seg[2].t, T.sim + Math.max(0, now - T.at) / 1000 * T.rate); /* 等餐的時間照算，但會等你比完才出發 */ T.at = now; store(); BELL.plan(); } last = performance.now(); } }); // 比賽時外送暫停，回來從同一個位置繼續
 /* 家門口左右拖曳：讓阿Q轉身 */
 function spinDrag(a) { SPIN.az = Math.atan2(Math.sin(SPIN.az + a), Math.cos(SPIN.az + a)); SPIN.mode = ''; SPIN.idle = 0; }
 out.addEventListener('pointerdown', e => { turning.moved = false; if (V !== HV || G.leaving || turning.on) return; turning.on = true; turning.id = e.pointerId; turning.x = turning.x0 = e.clientX; turning.y0 = e.clientY; SPIN.v = 0; });
