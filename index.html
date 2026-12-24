@@ -135,8 +135,7 @@ const STREET = [
   { r: 'chamo', m: -3, side: 1, set: .5, list: [
     { w: 15, d: 7, kind: 'fence' },
     { w: 9, d: 8, fl: 4, wall: [150, 144, 136], stain: 1, base: 'wall', win: 'bars', ac: 2, annex: 1 },
-    { w: 3, d: 5, fl: 1, wall: [122, 152, 128], rib: 1, base: 'shut', win: 'none', roof: 'tin', roofC: [92, 146, 116] },
-    { w: 6.5, d: 10, fl: 3, wall: [168, 122, 84], base: 'open', win: 'bars', awn: [40, 146, 96], fascia: ['林小白海鮮粥', [122, 34, 40], [250, 246, 240]] } ] }, // 巷口北側
+    { w: 3, d: 5, fl: 1, wall: [122, 152, 128], rib: 1, base: 'shut', win: 'none', roof: 'tin', roofC: [92, 146, 116] } ] }, // 巷口北側的三角窗是林小白海鮮粥，畫在 street.js
   { r: 'chamo', m: -3, side: -1, set: .6, list: [
     { w: 7, d: 8, kind: 'carport' },
     { w: 13, d: 9, fl: 3, wall: [226, 200, 146], base: 'wall', win: 'bars', ac: 2, stain: .4, trim: [170, 172, 170] },
@@ -158,9 +157,9 @@ const STREET = [
     { w: 9, d: 8, fl: 4, wall: [176, 174, 164], base: 'open', win: 'band', balcony: 1, stain: .5, awn: [214, 110, 60], blades: [[.1, '省都眼鏡', [52, 76, 160], [250, 250, 250], 1.4, 4.8]] } ] },
   /* ===== 安和路一段：巷口往南，左側 ===== */
   { r: 'chamo', m: 50, side: -1, list: [
-    { w: 10, d: 10, fl: 4, wall: [170, 180, 192], base: 'open', win: 'bars', fascia: ['早安美芝城', [250, 248, 244], [226, 92, 40]], awn: [214, 96, 92], blades: [[.6, '早安美芝城', [250, 248, 244], [214, 60, 44], 1.8, 4.4]] }, // 巷口南側
-    { w: 6, fl: 3, wall: [198, 186, 168], base: 'open', win: 'bars', blades: [[.5, '口味鍋燒', [190, 34, 48], [252, 248, 236], 1.7, 4.8]] },
-    { w: 7, fl: 3, wall: [206, 190, 170], base: 'open', win: 'band', blades: [[.6, '金元寶早點', [206, 62, 80], [250, 220, 90], 1.4, 4.4]] },
+    { w: 10, d: 10, kind: 'mei' }, // 巷口南側：早安美芝城，畫在 street.js
+    { w: 6, fl: 3, bow: 1.6, wall: [198, 186, 168], base: 'open', win: 'bars', blades: [[.5, '口味鍋燒', [190, 34, 48], [252, 248, 236], 1.7, 4.8]] },
+    { w: 7, fl: 3, bow: 1.6, wall: [206, 190, 170], base: 'open', win: 'band', blades: [[.6, '金元寶早點', [206, 62, 80], [250, 220, 90], 1.4, 4.4]] },
     { w: 16, d: 12, fl: 6, wall: [146, 116, 104], tile: 1, base: 'stone', win: 'glass', fascia: ['陽光銀行', [186, 214, 170], [40, 120, 90]], blades: [[.95, '銀行', [44, 130, 96], [250, 250, 250], 1.4, 4.4]] },
     { w: 5, fl: 2, wall: [196, 190, 170], base: 'open', win: 'none', roof: 'tin', roofC: [150, 160, 140], blades: [[.5, '東方美', [200, 48, 50], [252, 250, 240], 1.4, 4]] },
     { w: 4, fl: 1, wall: [204, 196, 180], base: 'open', win: 'none', awn: [200, 60, 50], blades: [[.5, '檳榔', [36, 130, 84], [250, 250, 240], 1.5, 3.8]] },
@@ -783,6 +782,12 @@ function turnInfo(a) { // 量出頭、尾巴的位置
 }
 const spinIndex = () => { const d = SPIN.deg(); let b = 0, m = 999; CATSPIN.ang.forEach((a, i) => { const k = Math.abs(((a - d) % 360 + 540) % 360 - 180); if (k < m) { m = k; b = i; } }); return b; };
 const TX = 31, TY = 52; // 轉身圖左上角在首頁圖裡的位置：腳底與鼻子高度對齊首頁
+/* 瞇眼笑：眼睛的格子改取旁邊的毛色，再畫一條彎線。[左眼中心, 右眼中心]；側面只有一隻 */
+const EYES = { 24: [71, 84], 48: [104, 117], 69: [114, 127], 291: [41, 54], 316: [51, 64] }, EYE1 = { 92: 134, 268: 36 };
+function shutEye(deg, x, y) { // 瞇眼笑：兩格粗的弧線，外側眼角有往上翹的睫毛。回傳要改取的格子 [x, y]，不用改就回傳 null
+  const e = EYES[deg]; if (e) { if (y < 24 || y > 29) return null; for (let k = 0; k < 2; k++) { const c = e[k], q = x - c, j = q - k, out = k ? j : -j; const far = deg === 69 && k || deg === 291 && !k, edge = deg === 48 && k || deg === 316 && !k; if (!far && out > 3 && out < (edge ? 5 : 6) && y > 24) return y === 32 - out || y === 31 - out ? [c, 24] : [k ? c + 2 : c - 1, y > 28 ? 31 : 23]; if (q < -3 || q > 4 || y === 24 && (q < -2 || q > 3)) continue; const up = [k ? Math.max(x, c + 2) : Math.min(x, c - 1), 23]; if (j < -3 || j > 3) return y > 27 ? [x, 31] : up; const rim = Math.abs(j) === 3; if (y === 27 && !rim || y === 28 || y === 29 && rim) return [c, 24]; return y > 28 ? [x, 31] : up; } return null; }
+  const c = EYE1[deg]; if (!c || y < 23 || y > 28) return null; const q = x - c, out = deg === 92 ? -2 - q : q - 3; if (out > 0 && out < 3 && y > 23) return y === 28 - out || y === 27 - out ? [c + 1, 23] : [c + (deg === 92 ? -6 : 7), 24]; if (q < -2 || q > 3) return null; const rim = q === -2 || q === 3; if (y === 26 && !rim || y === 27 || y === 28 && rim) return [c + 1, 23]; return rim && y < 26 ? null : [x + (deg === 92 ? -6 : 6), Math.min(y, 24)];
+}
 function turnCat(o, sky) {
   const i = spinIndex(), D = SPIN.day[i], N = SPIN.night[i], f = SPIN.info[i], { w, h } = CATSPIN, day = 1 - sky.night, deg = SPIN.deg() * Math.PI / 180, warm = sky.mul[2] < .85 ? 1 : .3, dusk = clamp(1 - Math.abs(sky.night - .25) / .4, 0, 1) * warm, W1 = [1 + dusk * .05, 1 - dusk * .1, 1 - dusk * .26], W0 = [1 + .1125 * .05, 1 - .1125 * .1, 1 - .1125 * .26], m = W1.map((v, k) => [v, v / W0[k]]);
   for (const [ex, rx, ry] of [[0, 25 + 12 * Math.abs(Math.sin(deg)), 6], [-Math.sin(deg - .35) * 14 + 6 * Math.cos(deg), 24, 5]]) for (let y = -ry; y <= ry; y++) { if (ex && Math.abs(y) >= ry) continue; const r = Math.round(rx * Math.sqrt(1 - y * y / (ry * ry + .5))), X = Math.round(TX + w / 2 + ex - r), Y = TY + 92 + y; for (let x = X; x < X + r * 2; x++) if (x >= 0 && x < 230 && Y < 172) dim(Y * 230 + x, ex ? .84 : .82); }
@@ -791,7 +796,7 @@ function turnCat(o, sky) {
     if (u > 0 && y > 50) sy = y + Math.round(u * (SPIN.wag * 7 * (.35 + Math.sin(SPIN.clock * 9 - u * 2.4) * .65) + (1 - SPIN.wag) * o.tail * Math.sin(o.t * 1.5 - u * 3)));
     else if (SPIN.ear && y < f.top + 9 && (x < f.mid ? -1 : 1) === SPIN.ear) { if (y < f.top + 3) continue; sy = f.top + Math.round((y - f.top - 3) * 1.5); }
     else if (y < 66) sy = y + o.breathe;
-    if (sy < 0 || sy >= h) continue; const d = D[sy * w + x], n = N[sy * w + x]; if (!(d >>> 24)) continue;
+    if (sy < 0 || sy >= h) continue; const e = o.squint && D[sy * w + x] >>> 24 && shutEye(CATSPIN.ang[i], x, sy), at = e ? e[1] * w + e[0] : sy * w + x, sh = e && e[2] || 1, ink = c => sh === 1 ? c : (c >>> 24) * 16777216 + ((c >> 16 & 255) * sh | 0) * 65536 + ((c >> 8 & 255) * sh | 0) * 256 + ((c & 255) * sh | 0), d = ink(D[at]), n = ink(N[at]); if (!(d >>> 24)) continue;
     pix[(TY + y) * 230 + TX + x] = rgb(Math.min(255, lerp((n & 255) * m[0][0], (d & 255) * m[0][1], day)), lerp((n >> 8 & 255) * m[1][0], (d >> 8 & 255) * m[1][1], day), lerp((n >> 16 & 255) * m[2][0], (d >> 16 & 255) * m[2][1], day));
   }
   const M = o.grin && MOUTHS[CATSPIN.ang[i]]; if (M) { const [rows, x0, y0, flip] = M; rows.forEach((row, j) => [...row].forEach((k, q) => { if (k === '.') return; const at = (TY + y0 + j - o.breathe) * 230 + TX + x0 + (flip ? -q : q); if (k === '_') pix[at] = ART.bg[at]; else pix[at] = rgb(...MOUTH_C[k]); })); }
@@ -849,7 +854,8 @@ function artCat(o) {
   const shear = y => Math.round((90 - y) * o.tilt);
   for (let y = 48; y < 94; y++) for (let x = 78; x < 124; x++) { if (!inHead(x, y)) continue; const c = at(x, y); if (!c) continue; let X = x + o.hx + shear(y); if (o.ear && y < 65 && x > 108) X += y < 62 ? 1 : 0; if (o.ear < 0 && y < 65 && x < 94) X -= 1; put2(X, y + base, c); }
   const dark = at(88, 81) || rgb(50, 32, 22);
-  if (o.lid) for (const ex of [91, 105]) for (let x = ex; x < ex + 7; x++) for (let y = 76; y <= 81; y++) { if (y === 76 && (x === ex || x === ex + 6)) continue; const fur = at(ex < 100 ? Math.min(x, 94) : Math.max(x, 107), 75), pale = at(x, 83), X = x + o.hx + shear(y), Y = y + base; if (o.lid === 1 && y > 78) continue; const e = x - ex, rim = e === 0 || e === 6, curve = o.happy === 2 ? [80, 80, 79, 79, 79, 80, 80][e] : o.happy ? (rim ? 81 : 80) : (rim ? 79 : 80); put2(X, Y, o.lid === 1 ? (y === 78 ? dark : fur) : y === curve && !(o.happy === 2 && rim) ? dark : y > curve ? pale : fur); }
+  if (o.lid) for (const ex of [91, 105]) for (let x = ex; x < ex + 7; x++) for (let y = 76; y <= 81; y++) { if (y === 76 && (x === ex || x === ex + 6)) continue; const fur = at(ex < 100 ? Math.min(x, 94) : Math.max(x, 107), 75), pale = at(x, 83), X = x + o.hx + shear(y), Y = y + base; if (o.lid === 1 && y > 78) continue; const e = x - ex, rim = e === 0 || e === 6, curve = o.happy ? (rim ? 81 : 80) : (rim ? 79 : 80); if (o.happy === 2 && o.lid === 2) { put2(X, Y, y === 79 && !rim || y === 80 || y === 81 && rim ? dark : y > 80 ? pale : fur); continue; } put2(X, Y, o.lid === 1 ? (y === 78 ? dark : fur) : y === curve ? dark : y > curve ? pale : fur); }
+  if (o.happy === 2 && o.lid === 2) for (const s of [-1, 1]) for (let e = 1; e < 3; e++) for (let y = 77; y < 83; y++) { const x = s < 0 ? 91 - e : 111 + e; put2(x + o.hx + shear(y), y + base, y === 80 - e || y === 81 - e ? dark : at(s < 0 ? 93 : 109, y > 80 ? 83 : 75)); } // 外側眼角往上翹的睫毛
   if (o.grin) GRIN.forEach((r, j) => [...r].forEach((k, q) => { if (k !== '.') put2(94 + q + (j > 0) + o.hx + shear(89 + j), 89 + j + base, GRINC[k]); }));
   const wh = (a, b, c, d) => { const n = Math.abs(c - a); for (let k = 0; k <= n; k++) { const x = Math.round(lerp(a, c, k / n)) + o.hx, y = Math.round(lerp(b, d, k / n)) + base, i = y * 230 + x, p = pix[i]; pix[i] = rgb(lerp(p & 255, 250, .66), lerp(p >> 8 & 255, 246, .66), lerp(p >> 16 & 255, 238, .66)); } };
   wh(87, 86, 80, 88); wh(87, 88, 81, 91); wh(88, 90, 83, 94); wh(115, 86, 121, 87); wh(114, 88, 120, 91); wh(113, 90, 117, 94);
@@ -866,8 +872,8 @@ function drawHome(o, sky) {
   if (o.bag) artMeal(o.bag, sky);
   if (o.walk === null) {
     const c = t % 19, pet = o.pet > 0, slow = c > 11 && c < 12.6, blink = t % 4.7 < .13 || (t % 4.7 > .3 && t % 4.7 < .4 && Math.floor(t / 4.7) % 3 === 0), g = STILL ? 0 : 1;
-    if (o.spin && SPIN.day && SPIN.night && SPIN.turned()) { turnCat({ t: STILL ? 0 : t, breathe: Math.sin(t * 1.9) > .1 ? g : 0, tail: g * 2.2, grin: pet || SPIN.mode === 'turn' }, sky); return true; }
-    artCat({ t: STILL ? 0 : t, breathe: Math.sin(t * 1.9) > .1 ? g : 0, hx: pet ? 0 : (c > 5 && c < 8 ? -1 : c > 14 && c < 17 ? 1 : 0) * g, hy: pet ? 1 : c > 11 && c < 13 ? g : 0, tilt: pet ? 0 : c > 14.4 && c < 16.6 ? .06 * g : 0, ear: c > 8.6 && c < 8.76 || c > 8.95 && c < 9.1 ? 1 : c > 3 && c < 3.15 ? -1 : 0, tail: g * (pet ? 4 : 2.2), lid: slow && !pet ? (c < 11.2 || c > 12.4 ? 1 : 2) : blink ? 2 : 0, grin: o.grin || pet || o.spin && SPIN.mode === 'turn', happy: slow });
+    if (o.spin && SPIN.day && SPIN.night && SPIN.turned()) { turnCat({ t: STILL ? 0 : t, breathe: Math.sin(t * 1.9) > .1 ? g : 0, tail: g * 2.2, grin: pet || SPIN.mode === 'turn', squint: pet && o.squint }, sky); return true; }
+    artCat({ t: STILL ? 0 : t, breathe: Math.sin(t * 1.9) > .1 ? g : 0, hx: pet ? 0 : (c > 5 && c < 8 ? -1 : c > 14 && c < 17 ? 1 : 0) * g, hy: pet ? 1 : c > 11 && c < 13 ? g : 0, tilt: pet ? 0 : c > 14.4 && c < 16.6 ? .06 * g : 0, ear: c > 8.6 && c < 8.76 || c > 8.95 && c < 9.1 ? 1 : c > 3 && c < 3.15 ? -1 : 0, tail: g * (pet ? 4 : 2.2), lid: pet && o.squint ? (o.pet > 2.5 || o.pet < .1 ? 1 : 2) : slow && !pet ? (c < 11.2 || c > 12.4 ? 1 : 2) : blink ? 2 : 0, grin: o.grin || pet || o.spin && SPIN.mode === 'turn', happy: pet && o.squint ? 2 : slow });
     return true;
   }
   /* 出門：背著箱子往巷子走遠 */
@@ -1398,7 +1404,7 @@ function bakeTile(tx, ty) {
   return { c: out, d: dep };
 }
 /* 換鏡頭遠近：所有圖塊依新的倍率重畫 */
-function setZoom(px) { PX = CV.s = px; CITY_R = px > 15 ? Math.max(9, Math.floor(360 / px)) : px > 12 ? Math.floor(370 / px) : 30; tiles.clear(); spriteBank.clear(); for (const h of houses) h.sp = null; bakes = 0; }
+function setZoom(px) { PX = CV.s = px; CITY_R = px > 15 ? Math.max(9, Math.floor(360 / px)) : px > 12 ? Math.floor(370 / px) : 30; tiles.clear(); spriteBank.clear(); for (const h of houses) h.sp = h.sc = null; bakes = 0; }
 
 /* ---------- 台南的房子 ---------- */
 const WALLS = [[222, 218, 208], [212, 204, 190], [198, 188, 170], [204, 198, 190], [188, 184, 176], [172, 168, 160], [206, 184, 168], [182, 156, 134], [158, 112, 92], [190, 196, 190], [208, 198, 164], [224, 222, 216]].map(c => ({ c, line: c.map(v => v * .88), dark: c.map(v => v * .66) }));
@@ -1694,7 +1700,61 @@ function dressAll() { const done = new Map(), key = (x, y) => Math.floor(x / 12)
 <script>
 'use strict';
 // 起點附近的路段（只用在個人版）：照 data/street.js 排店家，再放樹、電線桿、牌樓
+const MEI = { white: [250, 249, 246], red: [214, 44, 36], or: [240, 122, 34], ink: [74, 52, 46], frame: [52, 48, 50] };
+const egg = (x, y, r) => { const h = Math.hypot(x, y * 1.15) / r; return h < .5 ? MEI.or : h < .88 ? MEI.white : h < 1.12 ? MEI.ink : null; }; // 荷包蛋
+/* 早安美芝城：巷口左手邊，店面和遮陽棚朝大路，只掛路邊的直式招牌；cut 是擋到阿Q時的樣子，只留臨大路的一樓和遮陽棚 */
+function drawMei(F, w, d, H, cut) { // p 沿大路（正的那頭離巷子遠），r 往大路
+  const D = d / 2, conc = [180, 164, 142], concD = [156, 140, 120], blue = [126, 138, 152], grey = [168, 164, 156], white = [250, 249, 246], red = [214, 44, 36];
+  const grille = (u, z) => u % .4 < .1 || Math.hypot(u % .4 - .25, z % .5 - .25) < .09 ? [214, 206, 190] : hash(Math.floor(u / 2.4), Math.floor(z / 3)) > .5 ? lamp(255, 226, 160) : [86, 82, 80];
+  const front = (u, z) => { if (z < 3) return u % 4.6 < .3 ? white : z > 2.4 ? lamp(255, 240, 200) : z < 1.2 ? white : [120, 92, 76]; const v = (z - 3) % LEVEL; return v < 1.25 ? (hash(Math.floor(u * 6), Math.floor(z * 6)) > .72 ? concD : conc) : v > 2.6 ? [120, 108, 96] : grille(u, z); };
+  const side = (u, z) => { const v = (z - 3) % LEVEL; if (z > 3 && Math.abs(u - d * .5) < 1.2 && v > 1.1 && v < 2.3) return Math.abs(u - d * .5) > 1.08 || v < 1.2 || v > 2.2 ? [96, 90, 84] : grille(u, z); return z > 3 && z % LEVEL < .09 ? concD : noise(u * .8, z * .5) > .66 ? tone(conc, .86) : conc; };
+  if (cut) { F.box(0, -1, w, d - 2, 0, 1.2, blue, grey); F.box(1.8, D - 1, w - 3.6, 2, 0, 3.3, conc, grey, [front, side, conc, conc]); }
+  else { F.box(0, 0, w, d, 0, H, conc, grey, [front, side, blue, blue]); for (const p of [-w / 2 + .3, w / 2 - .3]) for (const r of [-D + .3, D - .3]) F.rod([p, r, H], [p, r, H + 1.9], .07, [110, 76, 60]); F.box(0, 0, w + .3, d + .3, H + 1.9, H + 2.06, [96, 74, 64], (x, y) => (x * Math.cos(F.a) + y * Math.sin(F.a) + 900) % .5 < .12 ? [92, 74, 66] : [122, 100, 88]); }
+  /* 紅白直條遮陽棚：從牆面往大路斜出去，外緣波浪垂邊 */
+  const st = u => ((u + 90) % .8) < .4 ? [206, 74, 78] : [246, 230, 226], c = Math.cos(F.a), n = Math.sin(F.a), top = (x, y) => st(x * c + y * n), p0 = 1.8, L = w - 3.4, out = 2.8; // 靠巷口那端留白，不擋巷子
+  for (let k = 0; k < 28; k++) F.box(p0, D + .05 + k * .1, L, .13, 3.2 - k * .03, 3.32 - k * .03, tone([206, 74, 78], .8), top);
+  F.wall(p0 - L / 2, p0 + L / 2, D + out + .1, 1.95, 2.5, (u, z) => z < 1.95 + .16 * Math.abs(Math.sin(u * 3.93)) ? null : st(u), 3.2);
+  for (const p of [p0 - L / 2 + .1, p0, p0 + L / 2 - .1]) F.rod([p, D + out, 0], [p, D + out, 2.5], .05, [214, 212, 206]);
+  /* 騎樓：外送機車、三角錐、盆栽 */
+  { const p = w / 2 + .1, r = D + 1.3, navy = [52, 58, 88], blk = [44, 42, 46]; for (const e of [-.75, .75]) F.ell(p, r + e, .34, [.12, .34, .34], blk); F.box(p, r, .4, 1.1, .34, .74, navy, navy); F.box(p, r - .3, .36, .8, .74, .96, blk, blk); F.rod([p, r + .72, .4], [p, r + .5, 1.25], .1, navy); F.rod([p - .3, r + .5, 1.25], [p + .3, r + .5, 1.25], .05, blk); F.box(p, r - .85, .62, .7, .95, 1.55, (u, z) => z > 1.12 && z < 1.4 && u > .12 && u < .5 ? [240, 238, 232] : [214, 46, 40], [230, 70, 60]); }
+  for (let k = 0; k < 5; k++) F.rod([p0 - L / 2 - .5, D + 1.6, .06 + k * .18], [p0 - L / 2 - .5, D + 1.6, .24 + k * .18], .25 - k * .04, k === 2 ? white : [240, 110, 60]);
+}
+KINDS.mei = (F, s, w, d, D, H) => drawMei(F, w, d, H); KINDS.mei.h = 12; KINDS.mei.cut = h => drawMei(local(h.a), h.spec.W, h.spec.D, h.h, true);
 placeStreet(STREET);
+{ const h = houses.find(h => h.spec && h.spec.kind === 'mei' && !h.gone); if (h) { const { W, D } = h.spec, c = Math.cos(h.a), n = Math.sin(h.a), u = -W / 2 + 1.1, r = D / 2 + .3, x = h.cx + c * u - n * r, y = h.cy + n * u + c * r; // 直式招牌：白底、左邊紅色弧帶
+  addBit(x, y, h.a, { id: 'meiblade', half: 3.4, tall: 13, hide: 1, draw() { const F = local(h.a), { white, red, or, ink, frame } = MEI, w = 2.3, z0 = 3.6, H = 7.6, f = down('早安', .82, z0 + 5, 1.16), g = down('美芝城', .82, z0 + 2.68, 1.16), t = (a, z) => { const y = z - z0; if (a < .1 || w - a < .1 || y < .1 || H - y < .1) return frame; if (f(a, z)) return or; if (g(a, z)) return ink; const s = .42 + .22 * Math.sin(y / H * 3.1 + .3); return egg(a - 1.4, y - 6.75, .42) || (a < s ? red : a < s + .07 ? white : a < s + .16 ? or : white); }; t.aa = true;
+    F.box(0, w / 2 + .3, .4, w, z0, z0 + H, frame, frame, [frame, t, frame, t]); F.rod([0, 0, 0], [0, 0, z0 + H], .11, [70, 66, 66]); for (const k of [.2, .5, .8]) F.rod([0, 0, z0 + H * k], [0, .4, z0 + H * k], .07, [70, 66, 66]); } }); } }
+/* 林小白海鮮粥：牌樓出來右手邊的三角窗。側面（朝巷子）看得到，招牌也掛這一面；p 從大路往巷內，r 往巷子 */
+KINDS.lin = (F0, s, w, d, D, H, seed) => {
+  const F = local(F0.a - Math.PI / 2), L = d, R = w / 2, mar = [132, 42, 48], marD = [98, 30, 36], ivory = [252, 248, 240], tile = [150, 98, 62], tileD = [122, 78, 50], conc = [184, 168, 140], green = [38, 150, 108], col = [78, 112, 94], steel = [178, 184, 188], red = [214, 48, 44], bar = [206, 204, 196];
+  const wallT = (u, z) => { const f = z < 5.9 ? 3 : 5.9, v = z - f; if (u < .5) return (z * 5 | 0) % 2 ? col : tone(col, .88); // 綠色小磁磚柱
+    if (u < 7.6) { if (z > 8.7 || v < 1) return hash(Math.floor(u * 5), Math.floor(z * 6)) > .6 ? tileD : tile; if (v < 1.1 || v > 2.65) return [206, 200, 186]; if (u < .8 || u > 7.3 || Math.abs(u - 4) < .16) return col; return u % .36 < .08 || v % .6 < .07 ? bar : hash(Math.floor(u / 1.6), f + 3) > .6 ? lamp(255, 226, 160) : [92, 108, 112]; }
+    if (Math.abs(u - 9.6) < .5 && v > 1.1 && v < 2.2) return Math.abs(u - 9.6) > .4 || v < 1.2 ? [96, 88, 80] : [78, 92, 100]; return noise(u * 1.1 + 4, z * .5) > .6 ? tone(conc, .82) : z % 2.9 < .08 ? tone(conc, .88) : conc; };
+  F.box(0, 0, L, w, 2.95, 9.5, conc, [168, 164, 156], [wallT, (u, z) => noise(u * 1.2, z * .6 + 8) > .62 ? tone(conc, .8) : conc, conc, tile]);
+  const open = 7.4, pc = -L / 2 + open; F.flat(-L / 2, pc, -R, R, .04, [172, 170, 166], 3); // 一樓：大路這頭是開放的用餐區
+  F.box((pc + L / 2) / 2, 0, L / 2 - pc, w, 0, 2.95, (u, z) => u > 2.2 && u < 3.3 && z < 2.2 ? [92, 76, 66] : u < .16 ? tone(conc, .7) : noise(u * 1.3 + 2, z) > .6 ? tone(conc, .82) : conc, conc);
+  F.box(-L / 2 + open / 2, -R + (w - 3.7) / 2, open, w - 3.7, 0, 2.95, (u, z) => z > 2.5 ? lamp(255, 236, 190) : z > 1.4 && z < 2.1 && u % 2.1 > .5 && u % 2.1 < 1.6 ? [240, 226, 196] : z < 1 ? [112, 60, 52] : [150, 120, 98], conc);
+  for (const p of [-L / 2 + .2, pc - .1]) F.box(p, R - .2, .3, .3, 0, 2.95, col, col);
+  for (const [p, r] of [[-L / 2 + 3.5, R - .9], [-L / 2 + 5.9, R - 1.1]]) { F.box(p, r, 1.25, .85, .92, 1, steel, [214, 218, 220]); for (const e of [-.4, .4]) F.rod([p + e, r, 0], [p - e, r, .92], .04, steel); F.ell(p + .2, r, 1.14, [.1, .1, .16], [70, 130, 200]); F.ell(p - .2, r, 1.08, [.16, .12, .1], [240, 238, 232]); // 鐵桌、紅椅子
+    for (const [a, b] of [[-.95, .1], [.95, .1], [-.3, .72], [.4, .72]]) F.box(p + a, r + b, .46, .42, 0, .56, (u) => u > .14 && u < .32 ? tone(red, .6) : red, tone(red, 1.15)); }
+  { const p = -L / 2 + 1.35, t = mark('林小白', .16, .62, .5), tex = (u, z) => t(u, z) ? ivory : z > 1.18 ? steel : Math.abs(z - .5) < .03 ? marD : mar; tex.aa = true; F.box(p, R - .5, 1.9, .9, 0, 1.24, mar, [206, 208, 208], [tex, mar, mar, mar]); F.ell(p - .4, R - .5, 1.4, [.3, .3, .2], steel); } // 攤車
+  for (let k = 0; k <= 11; k++) F.wall(-L / 2 - .1, pc + .3, R + .06 + k * .09, 2.94 - k * .045, 3.06 - k * .045, u => u % 1.9 < .06 ? tone(green, .82) : green, 3.2); F.wall(-L / 2 - .1, pc + .3, R + 1.06, 2.12, 2.52, (u, z) => z < 2.12 + .13 * Math.abs(Math.sin(u * 5.2)) ? null : tone(green, .88), 3.2); // 綠色波浪遮雨棚
+  const ink = [44, 36, 40], boy = (x, y) => { const X = Math.abs(x - .74), h = Math.hypot(X / .6, (y - 1.95) / .56), ear = Math.hypot((X - .6) / .14, (y - 1.8) / .16), b = X < .34 - .06 * (y - .3) && y > .42 && y < 1.42, arm = X < .5 && X > .3 && Math.abs(y - 1.12 + (X - .3) * .6) < .1, leg = X > .06 && X < .3 && y > .14 && y <= .42; // 招牌上的小男孩
+    if (h < 1) return y > 2.2 + .1 * Math.abs(Math.sin(x * 9)) || h > .8 && y > 1.95 ? ink : Math.abs(X - .24) < .07 && Math.abs(y - 1.92) < .08 ? ink : X < .1 && Math.abs(y - 1.64) < .045 ? red : ivory; if (ear < 1) return ivory; if (b || arm) return ink; return leg ? ivory : h < 1.12 ? ivory : null; };
+  const W1 = 7, z1 = 3.3, h1 = 3.4, g = [mark('林', 1.55, z1 + 1.25, 2), mark('小', 3.75, z1 + 1.9, 1.25), mark('白', 4.95, z1 + .3, 1.95), mark('海鮮粥', 1.6, z1 + .2, 1.02)], sign = (u, z) => { if (u < .1 || W1 - u < .1 || z - z1 < .1 || z1 + h1 - z < .1) return [206, 200, 192]; if (g.some(f => f(u, z))) return ivory; return boy(u - .08, z - z1 - .3) || mar; }; sign.aa = true;
+  const cp = -L / 2 + 5.1; F.box(cp, R + .5, W1, .24, z1, z1 + h1, marD, [206, 200, 192], [sign, marD, marD, marD]); for (const e of [-3, 0, 3]) F.rod([cp + e, R, z1 + h1 + .7], [cp + e, R + .5, z1 + h1 - .1], .05, [104, 74, 60]); // 大招牌
+  const t2 = mark('林小白', .12, 3.72, .72), s2 = (u, z) => t2(u, z) ? ivory : z < 3.6 || z > 4.55 ? [206, 200, 192] : mar; s2.aa = true; F.box(-L / 2 - 1.3, R - 1.2, 2.4, .3, 3.5, 4.65, mar, mar, [s2, mar, s2, mar]); // 往大路伸出去的小招牌
+  { const p = pc + .9, r = R + .55, f = down('海鮮粥', .13, 2.35, .62), tex = (u, z) => f(u, z) ? ivory : Math.hypot(u - .44, z - .68) < .3 ? (Math.hypot(u - .44, z - .72) < .2 ? [240, 150, 60] : ivory) : mar; tex.aa = true; F.rod([p - .5, r, 0], [p - .5, r, 3.2], .05, steel); F.box(p, r, .88, .06, .3, 3.1, mar, mar, [tex, mar, tex, mar]); } // 布旗
+  for (let k = 0; k < 5; k++) F.rod([L / 2 - .9, R + .55, .06 + k * .16], [L / 2 - .9, R + .55, .22 + k * .16], .24 - k * .04, k === 2 ? ivory : [240, 110, 50]); // 三角錐
+  for (const [p, z] of [[2.6, 6.6], [4.7, 4.2]]) F.box(p, R + .3, 1, .55, z, z + .75, [222, 220, 212], [230, 228, 220], [(a, b) => Math.hypot(a - .5, b - z - .37) < .26 ? [120, 120, 118] : [222, 220, 212]]); // 冷氣
+  for (const p of [-L / 2 + .4, 1]) for (const r of [-R + .4, R - .4]) F.rod([p, r, 9.5], [p, r, 11.2], .07, [92, 98, 110]); F.box(-L / 4 + .7, 0, L / 2 + 1.4, w + .2, 11.2, 11.36, [70, 78, 98], (x, y) => (x * Math.cos(F.a) + y * Math.sin(F.a) + 900) % .5 < .12 ? [58, 66, 86] : [78, 88, 110]); for (let k = 0; k < 4; k++) leafy(F, 1.6 + k * .75, R - .6, 9.5, .75, k + 3, LEAF, 34); // 屋頂鐵皮棚、盆栽
+};
+KINDS.lin.h = 9.5;
+{ const q = alongRoute('chamo', 0)(36), a = q.a - Math.PI / 2 + .02, c = Math.cos(a), n = Math.sin(a), W = 7.8, D = 12.6, lane = 5.3, out = 1.2; // 門面朝大路；右側貼著巷子
+  const X = q.x - Math.sin(q.a) * lane + Math.cos(q.a) * out, Y = q.y + Math.cos(q.a) * lane + Math.sin(q.a) * out, x = X - c * W / 2 + n * D / 2, y = Y - n * W / 2 - c * D / 2, cs = corners(x, y, a, W, D).flat(), rect = obb(x, y, a, W, D);
+  for (const h of around(houseIx, x, y, 14)) if (inHouse(h.p, rect) || within(h.p, x, y) || inHouse(cs, obb(h.cx, h.cy, 0, .5, .5))) h.gone = true;
+  const yard = corners(x + c * 1, y + n * 1, a, W + 2.4, D + 1).flat(); for (const p of around(propIx, x, y, 12)) if (p.t !== 'G' && within(yard, p.x, p.y)) p.gone = true;
+  addHouse({ p: cs, h: KINDS.lin.h, f: [1, 0, 0, 0], lot: 1, spec: { kind: 'lin', w: 5.6, W, D, side: 1, vis: true }, a, hang: 3 }); }
 { const add = addBit;
   const at = alongRoute(STREET_BITS.r);
   for (const [t, m, off, c] of STREET_BITS.list) { const q = at(m); let x = q.x - Math.sin(q.a) * off, y = q.y + Math.cos(q.a) * off;
@@ -1780,13 +1840,14 @@ function drawCity(scene) { // { x, y, cat, sight:[{x,y}], shop, home, sky, time,
   const layer = [];
   for (const h of seen) {
     if (!h.sp) { if (budget-- <= 0) continue; const b = h.p.reduce((m, v, i) => { if (i % 2) return m; const x = v - h.cx, y = h.p[i + 1] - h.cy, u = (x - y) / R2 * PX, s = (x + y) / R2 * SIN * PX; m.x0 = Math.min(m.x0, u); m.x1 = Math.max(m.x1, u); m.y0 = Math.min(m.y0, s); m.y1 = Math.max(m.y1, s); return m; }, { x0: 0, x1: 0, y0: 0, y1: 0 }); const wide = h.spec ? 4 : 2; b.x0 -= wide * PX; b.x1 += wide * PX; b.y1 += (h.spec ? 2.4 : 1) * PX; b.y0 -= (h.h + 5) * COS * PX + PX; h.sp = capture(b, () => drawHouse(h)); h.used = ++bakes; h.sink = null; }
-    let allow = 99; for (const p of scene.sight) { const t = blocked(h, p.x, p.y); if (t < 40) allow = Math.min(allow, Math.max(1.1, t * tan30 - .3)); }
-    const long = h.half > 22, al = long ? 1 : houseShow(h, cx, cy, scene), low = h.low = Math.min(h.low ?? 99, allow), want = !h.nb && low < h.h ? h.h - low : 0; // 擋住阿Q而壓低的房子，離開畫面前不再彈回來。太長的（堤防、市場）一次放不下，照舊跟著地面淡
+    let allow = h.spec && h.spec.bow || 99; /* bow：背對畫面又擋住隔壁店面的，壓到這個高度 */ for (const p of scene.sight) { const t = blocked(h, p.x, p.y); if (t < 40) allow = Math.min(allow, Math.max(1.1, t * tan30 - .3)); }
+    const long = h.half > 22, al = long ? 1 : houseShow(h, cx, cy, scene), low = h.low = Math.min(h.low ?? 99, allow), cut = h.spec && KINDS[h.spec.kind]?.cut, want = !h.nb && low < h.h ? (cut ? h.h + 5 : h.h - low) : 0; // 擋住阿Q而壓低的房子，離開畫面前不再彈回來。太長的（堤防、市場）一次放不下，照舊跟著地面淡
     h.sink = scene.jump || h.sink === null || al === 0 ? want : h.sink + (want - h.sink) * Math.min(1, scene.dt * (scene.fast ? 9 : 2.4)); h.seen = time; h.drop = h.sp.top;
-    if (al > 0) { const [ox, oy, dd] = spotOf(h.cx, h.cy); const s = h.sp.top; layer.push([h, ox, oy, dd, long ? -1 : Math.min(1, al * 3), s - (s - h.sink) * ease(al)]); }
+    if (al > 0) { const [ox, oy, dd] = spotOf(h.cx, h.cy); const s = h.sp.top; layer.push([h, ox, oy, dd, long ? -1 : Math.min(1, al * 3), s - (s - h.sink) * ease(al)]);
+      if (cut && h.sink > .05) { if (!h.sc) { const b = { x0: -14 * PX, x1: 14 * PX, y0: -13 * PX, y1: 12 * PX }; h.sc = capture(b, () => cut(h)); } const k = ease(clamp(h.sink / (h.h * .8), 0, 1)) * ease(al); layer.push([h, ox, oy, dd + .02, Math.min(1, al * 3), h.sc.top * (1 - k), h.sc]); } } // 樓上收起來，換成只有店面和招牌的樣子
   }
-  layer.sort((a, b) => (Math.abs(b[4]) >= 1) - (Math.abs(a[4]) >= 1) || a[3] - b[3]); for (const [h, ox, oy, dd, al, drop] of layer) { h.drop = drop; stamp(h.sp, ox, oy, dd, h.drop, CITY_R, 0, -1, al); } // 先畫不透明的，還在淡的由遠到近疊上去
-  if (bakes > 190) { const old = houses.filter(h => h.sp).sort((a, b) => a.seen - b.seen).slice(0, 60); for (const h of old) h.sp = null; bakes -= old.length; }
+  layer.sort((a, b) => (Math.abs(b[4]) >= 1) - (Math.abs(a[4]) >= 1) || a[3] - b[3]); for (const [h, ox, oy, dd, al, drop, alt] of layer) { if (!alt) h.drop = drop; stamp(alt || h.sp, ox, oy, dd, drop, CITY_R, 0, -1, al); } // 先畫不透明的，還在淡的由遠到近疊上去
+  if (bakes > 190) { const old = houses.filter(h => h.sp).sort((a, b) => a.seen - b.seen).slice(0, 60); for (const h of old) h.sp = h.sc = null; bakes -= old.length; }
   for (const p of around(propIx, cx, cy, CITY_R)) {
     const r = Math.hypot(p.x - cx, p.y - cy); if (p.gone || r > CITY_R - .5) continue; const o = p.o || (p.o = PROPS[p.t](p)), sp = spriteFor(o.id, o.half, o.tall, o.draw), [ox, oy, dd] = spotOf(p.x, p.y); let up = 1; // 靠近邊緣時跟地面一起淡出，不往下沉
     if (p.t === 's' || p.t === 'c') { const al = showOf(p, r, scene); if (al > 0) stamp(sp, ox, oy, dd, 0, 0, 0, al); continue; }
@@ -2262,9 +2323,10 @@ function show(v) { if (v !== V) fit(); if (v === HV && ART.extImage) { mctx.putI
 /* 頁面底色：白天淺天藍、晚上深藍，跟著天色慢慢變 */
 let paperKey = ''; function setPaper(n) { const k = ease(clamp((n - .1) / .8, 0, 1)), c = [[206, 236, 250], [20, 38, 77]], q = (V === HV && HV.image ? [0, 1, 2].map(i => { let t = 0; const d = HV.image.data, w = HV.w; for (let x = 0; x < w; x += 4) t += d[((HV.h - 3) * w + x) * 4 + i]; return Math.round(t / Math.ceil(w / 4) / 4) * 4; }) : c[0].map((v, i) => Math.round(lerp(v, c[1][i], k)))).join(); /* 家門口用地磚的顏色 */ if (q === paperKey) return; paperKey = q; document.documentElement.style.setProperty('--paper', 'rgb(' + q + ')'); document.body.classList.toggle('night', k > .55); }
 const turn = (a, b, k) => { let d = (b - a + Math.PI * 3) % (Math.PI * 2) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+function petCat() { let q = Math.random() < .5; if (q === G.squint && q === G.squint0) q = !q; G.squint0 = G.squint; G.squint = q; G.pet = 2.6; } // 摸摸：隨機瞇眼笑或張眼笑，同一種不會連續超過兩次
 function homeFrame(dt, sky) {
-  const back = G.mode === 'arrived', k = G.leaving ? (Date.now() - G.leftAt) / 1000 : 0; G.pet = Math.max(0, (G.pet || 0) - dt); if (G.leaving) spinHome(.4); if (spinStep(dt, turning.on, G.pet > 0)) G.pet = 2.6; const pan = zoomNow() && !G.leaving ? spinHead() * [0, .35, .7, 1][zoomNow()] : 0; if (Math.abs(pan - G.pan) > .3) { G.pan = Math.abs(pan - G.pan) < 1 ? pan : lerp(G.pan, pan, Math.min(1, dt * 9)); fit(); }
-  drawHome({ t: G.time, walk: k > .5 ? k - .5 : null, pet: G.pet, spin: true, bag: back ? plan.r.id : null }, sky);
+  const back = G.mode === 'arrived', k = G.leaving ? (Date.now() - G.leftAt) / 1000 : 0; G.pet = Math.max(0, (G.pet || 0) - dt); if (G.leaving) spinHome(.4); if (spinStep(dt, turning.on, G.pet > 0)) petCat(); const pan = zoomNow() && !G.leaving ? spinHead() * [0, .35, .7, 1][zoomNow()] : 0; if (Math.abs(pan - G.pan) > .3) { G.pan = Math.abs(pan - G.pan) < 1 ? pan : lerp(G.pan, pan, Math.min(1, dt * 9)); fit(); }
+  drawHome({ t: G.time, walk: k > .5 ? k - .5 : null, pet: G.pet, squint: G.squint, spin: true, bag: back ? plan.r.id : null }, sky);
   if (G.leaving && k > 3) { G.leaving = 0; fade(() => setMode('trip')); G.mode = 'wait'; }
 }
 function tripFrame(dt, sky) {
@@ -2317,7 +2379,7 @@ out.addEventListener('pointerdown', e => { turning.moved = false; if (V !== HV |
 addEventListener('pointermove', e => { if (!turning.on || e.pointerId !== turning.id || V !== HV || G.leaving) return; if (!turning.moved && Math.hypot(e.clientX - turning.x0, e.clientY - turning.y0) < 8) return; if (!turning.moved) turning.x = e.clientX; turning.moved = true; const d = (e.clientX - turning.x) * 3.8 / Math.min(innerWidth, 620); turning.x = e.clientX; spinDrag(d); SPIN.v = clamp(d, -.07, .07); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === turning.id) turning.on = false; });
 addEventListener('keydown', e => { const k = { ArrowLeft: -.2, ArrowRight: .2 }[e.key]; if (k && V === HV && !G.leaving && !RACE.on && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { spinDrag(k); e.preventDefault(); } });
-out.addEventListener('click', e => { if (V === CV) return cuddle(e); if (V !== HV || G.leaving || turning.moved) return; if (spinPet()) G.pet = 2.6; speak(['「呼嚕呼嚕呼嚕……」', '「喵～喵～」', '「喵嗚～」'][Math.floor(G.time) % 3]); });
+out.addEventListener('click', e => { if (V === CV) return cuddle(e); if (V !== HV || G.leaving || turning.moved) return; if (spinPet()) petCat(); speak(['「呼嚕呼嚕呼嚕……」', '「喵～喵～」', '「喵嗚～」'][Math.floor(G.time) % 3]); });
 if (save.trip) { plan = SHOPS.some(s => s.id === save.trip.id) ? planOf(save.trip.id) : null; if (!plan) save.trip = null; else { sync(); } }
 setMode(save.trip ? (save.trip.done || save.trip.sim >= plan.T ? 'arrived' : 'trip') : 'home');
 setInterval(() => { if (G.mode === 'trip') { sync(); store(); if (document.hidden && save.trip.sim >= plan.T) arrive(); } }, 2000);
