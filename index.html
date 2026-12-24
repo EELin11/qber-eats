@@ -1170,7 +1170,7 @@ const NEAR = {
   zhacai: { side: 1, turn: .5, L: [
     { w: 8.4, d: 13, fl: 2, wall: [206, 210, 214], base: 'shut', win: 'none', fascia: ['三商美福', [86, 104, 126], [246, 246, 242]], awn: [58, 142, 92], tower: ['正宗榨菜肉絲麵', [48, 62, 76], [246, 246, 240]] },
     { w: 13, d: 12, fl: 1, wall: [196, 180, 148], rib: 1, base: 'shut', win: 'none', roof: 'tin', roofC: [172, 166, 150] },
-    { w: 9, d: 12, fl: 3, wall: [212, 206, 194], base: 'shut', win: 'band' } ], R: [
+    { gap: 3 }, { w: 10, d: 12, fl: 2, wall: [96, 88, 82], base: 'glass', win: 'band', fascia: ['二月牌沙茶爐', [168, 40, 36], [252, 240, 214]], lan: 1 } ], R: [
     { gap: .8 }, { w: 22, d: 14, fl: 2, wall: [232, 160, 188], base: 'shut', win: 'none', stripe: [[222, 128, 170], [240, 184, 206], [240, 184, 206]], toys: ['toys', '生活百貨', [240, 178, 204], [44, 88, 172]] },
     { w: 11, d: 13, fl: 3, wall: [128, 144, 162], base: 'glass', win: 'curtain' },
     { w: 8, d: 12, fl: 4, wall: [216, 212, 202], base: 'open', win: 'band', blades: [[.2, '家電', [206, 52, 48], [250, 246, 236], 1.5, 4.6]] } ] },
@@ -1192,8 +1192,8 @@ const NEAR = {
   tian: { side: -1, turn: .55, L: [
     { w: 5.5, d: 11, fl: 3, wall: [156, 150, 138], base: 'open', win: 'band', stain: .5, awn: [204, 112, 52], fascia: ['普緣堂', [236, 232, 220], [60, 50, 46]], blades: [[.55, '普緣堂', [232, 230, 224], [150, 60, 56], 1.5, 5.6]] },
     { w: 6, d: 11, fl: 3, wall: [164, 158, 146], base: 'open', win: 'bars', stain: .5, fascia: ['洗衣中心', [36, 62, 150], [248, 248, 244]], tinTop: 1 },
-    { w: 7, d: 11, fl: 4, wall: [192, 182, 162], base: 'open', win: 'bars', balcony: 3, awn: [62, 134, 102], stain: .4 },
-    { w: 6, d: 11, fl: 3, wall: [198, 192, 180], base: 'open', win: 'band', blades: [[.4, '檳榔', [40, 74, 168], [250, 240, 120], 1.4, 4.4]] } ], R: [
+    { w: 7, d: 11, fl: 4, wall: [192, 182, 162], base: 'stall', win: 'bars', stain: .4, fascia: ['夏家手工魚麵', [62, 134, 102], [250, 248, 232]] },
+    { w: 6, d: 11, fl: 3, wall: [198, 192, 180], base: 'open', win: 'band', blades: [[.4, '太子檳榔', [40, 74, 168], [250, 240, 120], 1.4, 4.4]] } ], R: [
     { gap: 4 }, { w: 7, d: 14, fl: 3, wall: [142, 140, 134], base: 'open', win: 'bars', stain: .5, fascia: ['腳底按摩', [170, 48, 52], [250, 240, 226]], bbf: ['養生', [232, 230, 224], [60, 56, 54]] },
     { w: 7, d: 12, fl: 4, wall: [204, 190, 158], base: 'shut', win: 'band', balcony: 3 },
     { w: 6, d: 11, fl: 3, wall: [168, 168, 164], base: 'shut', win: 'band', stain: .5 } ] },
@@ -1201,7 +1201,8 @@ const NEAR = {
     { w: 5, d: 11, fl: 4, wall: [226, 222, 208], base: 'glass', win: 'band', balcony: 3, railC: [118, 146, 112] },
     { w: 5.5, d: 11, fl: 1, wall: [198, 200, 198], rib: 1, base: 'shut', win: 'none', roof: 'tin', roofC: [150, 156, 158], awn: [128, 130, 134], bb: ['快速剪髮', [58, 92, 190], [250, 250, 246]] },
     { w: 8.5, d: 12, fl: 2, wall: [168, 162, 150], base: 'shut', win: 'bars', stain: .4, fascia: ['億昇汽車保修中心', [244, 200, 48], [40, 40, 44]], tower: ['億昇汽車', [40, 100, 66], [248, 244, 226]] },
-    { w: 8, d: 12, fl: 2, wall: [72, 84, 82], base: 'glass', win: 'none', fascia: ['輪胎', [48, 58, 58], [240, 238, 226]] } ], R: [] },
+    { w: 8, d: 12, fl: 2, wall: [72, 84, 82], base: 'glass', win: 'none', fascia: ['ROYAL STUDIO', [48, 58, 58], [240, 238, 226]] },
+    { w: 7, d: 11, fl: 3, wall: [206, 196, 176], base: 'open', win: 'bars', fascia: ['緣寶蔬食小館', [44, 140, 74], [250, 250, 238]], blades: [[.9, '緣寶', [36, 96, 60], [250, 246, 220], 1.5, 4.6]] } ], R: [] },
 };
 // 文賢路店附近的左右鄰居：公開圖資缺房子，照 Google 地圖上的店家順序排（只用店名和位置，外觀重新畫）。back：離店公尺數，往店的方向排
 const MORE_STREET = [
@@ -1218,16 +1219,7 @@ const MORE_STREET = [
   { r: 'ayao', back: 45, side: -1, list: [
     { w: 7, d: 12, fl: 3, wall: [176, 168, 156], base: 'glass', win: 'slats', fascia: ['三禾日本料理', [46, 44, 48], [242, 226, 190]], lan: 1 },
     { w: 7, d: 12, fl: 3, wall: [220, 212, 196], base: 'open', win: 'bars', ac: 1, fascia: ['同心園餃子館', [198, 48, 44], [252, 232, 150]] } ] },
-  // 國安街巧味：阿Q從海佃路一段95巷轉國安街55巷，再走到國安街
-  { r: 'qiaowei', back: 190, side: -1, list: [ { w: 7, d: 11, fl: 2, wall: [226, 222, 212], base: 'glass', win: 'bars', fascia: ['初心茶室', [92, 72, 54], [250, 240, 214]], lan: 1 } ] },
-  { r: 'qiaowei', back: 162, side: 1, list: [ { w: 14, d: 12, fl: 4, wall: [214, 210, 200], tile: 1, base: 'home', win: 'bars', ac: 3, fascia: ['潔特務清潔', [44, 118, 172], [250, 250, 246]] } ] },
-  { r: 'qiaowei', back: 129, side: -1, list: [ { w: 21, d: 13, fl: 3, kind: 'temple', wall: [176, 170, 172] } ] },
-  { r: 'qiaowei', back: 77, side: -1, list: [
-    { w: 19, d: 12, fl: 2, wall: [222, 220, 204], rib: 1, stain: .4, base: 'shut', win: 'band', roof: 'gable', roofC: [196, 184, 168], fascia: ['明昌眼鏡', [242, 244, 246], [36, 78, 150]] },
-    { w: 12, d: 10, fl: 1, kind: 'garden', wall: [168, 92, 72] } ] },
-  { r: 'qiaowei', back: 64, side: 1, list: [
-    { w: 8, d: 11, fl: 3, wall: [234, 230, 206], rib: 1, base: 'stall', win: 'bars', awn: [58, 150, 98], fascia: ['馬路丸脆皮紅豆餅', [178, 52, 44], [255, 244, 214]] },
-    { w: 9, d: 11, fl: 3, wall: [234, 230, 206], rib: 1, base: 'stall', win: 'bars', awn: [58, 150, 98], fascia: ['美家福炸雞', [240, 190, 54], [168, 34, 30]] } ] },
+  // 國安街巧味對面
   { r: 'qiaowei', back: 35, side: 1, list: [
     { w: 7, d: 12, fl: 4, wall: [222, 222, 218], tile: 1, base: 'glass', win: 'band', fascia: ['康悅藥局', [200, 40, 48], [252, 250, 246]], blades: [[.2, '藥局', [200, 40, 48], [252, 250, 246], 1.8, 5.2]] },
     { w: 6, d: 12, fl: 4, wall: [222, 222, 218], tile: 1, base: 'stall', win: 'bars', ac: 1, awn: [206, 84, 70], fascia: ['東方美早餐', [222, 226, 220], [186, 60, 62]], blades: [[.5, '東方美', [226, 228, 222], [196, 58, 60], 1.7, 5]] },
@@ -1237,6 +1229,62 @@ const MORE_STREET = [
     { w: 6, d: 12, fl: 3, wall: [186, 166, 164], base: 'glass', win: 'strip', balcony: 2, fascia: ['鹿橙茶飲', [38, 62, 108], [246, 248, 250]], blades: [[.95, '鹿橙茶飲', [38, 62, 108], [246, 248, 250], 1.6, 4.6]] },
     { w: 6, d: 12, fl: 2, wall: [234, 232, 226], base: 'glass', win: 'none', awn: [92, 94, 98], fascia: ['木子樑室', [232, 232, 228], [40, 42, 52]], blades: [[.5, '木子樑室', [236, 236, 232], [40, 42, 52], 1.5, 3.4]] } ] },
 ];
+// 其他六家店附近，同樣照 Google 地圖的順序。n：店名；short：背對鏡頭時伸出來的直立招牌
+{ const n = (w, name, bg, fg, o = {}) => ({ w, d: 12, fl: 3, wall: [214, 208, 196], base: 'glass', win: 'bars', fascia: [name, bg, fg], back: [.5, o.short || name, bg, fg, 1.6, 4.6], ...o }), p = (w, o = {}) => ({ w, d: 11, fl: 3, wall: [206, 200, 188], base: 'shut', win: 'bars', ac: 1, ...o }),
+    k = (kind, w, o = {}) => ({ kind, w, d: 12, fl: 1, wall: [220, 218, 210], ...o }), W = [250, 250, 244], K = [44, 42, 44], add = (r, back, side, ...list) => MORE_STREET.push({ r, back, side, list });
+  // 國安街往東，過55巷、46巷、28巷
+  add('qiaowei', 60, 1, p(5), n(6, '白妞鹹酥雞', [236, 96, 60], W, { base: 'stall', fl: 1, wall: [96, 158, 140] }), n(6, '阿美麵糊蛋餅', [246, 204, 80], [150, 50, 36], { base: 'stall', short: '蛋餅', fl: 2 }));
+  add('qiaowei', 90, 1, n(7, '帝緹服飾', [80, 60, 90], W, { short: '服飾' }), n(5, '狀元廣東粥', [186, 44, 40], [252, 232, 150], { short: '廣東粥' }), n(7, '道子火雞肉飯', [240, 180, 60], [140, 40, 30], { base: 'stall', short: '火雞肉飯' }));
+  add('qiaowei', 102, 1, n(8, '百年老店鍋燒意麵', [168, 48, 40], [252, 238, 200], { base: 'stall', short: '鍋燒意麵', fl: 2 }));
+  add('qiaowei', 128, 1, n(7, '古早味早點', [230, 130, 50], W, { base: 'stall', short: '早點' }), n(7, '海佃冰塊店', [70, 150, 200], W, { base: 'open', short: '冰塊', fl: 2 }));
+  add('qiaowei', 145, 1, n(7, '小丸子衣舖', [240, 170, 190], [130, 50, 80], { short: '童裝' }));
+  add('qiaowei', 60, -1, n(7, '阿珍飯糰', [240, 200, 90], [140, 60, 30], { base: 'stall' }), n(3.4, '紅豆餅', [178, 52, 44], [255, 244, 214], { base: 'stall', wall: [234, 230, 206], rib: 1 }), n(6, '美家福炸雞', [240, 190, 54], [168, 34, 30], { base: 'stall', wall: [234, 230, 206], rib: 1, awn: [58, 150, 98] }));
+  add('qiaowei', 79.5, -1, n(7, '九湯屋', [40, 38, 42], [244, 220, 170], { fl: 2, wall: [224, 218, 200], lan: 1 }));
+  add('qiaowei', 91, -1, n(11, '富笙茶行', [60, 96, 70], [248, 238, 200], { fl: 1, wall: [140, 142, 146], base: 'open' }));
+  add('qiaowei', 108, -1, n(11, '劉家鴨肉羹', [184, 50, 40], [252, 236, 180], { fl: 1, base: 'stall', roof: 'gable', roofC: [168, 140, 120] }));
+  add('qiaowei', 129, -1, n(10, '隔壁宵夜', [44, 42, 48], [250, 210, 90], { fl: 2 }));
+  // 老泰羊肉：青年路
+  const old = { fl: 4, wall: [176, 170, 158], tile: 1, ac: 2, stain: .3 };
+  add('laotai', 19, -1, n(8, 'E-PLUS', [96, 72, 62], W, { ...old, base: 'shut', short: '服飾' }), n(6, 'Bird store', [120, 196, 190], W, { ...old, base: 'shut', short: '精品' }), n(5, '毛菓子水果工坊', [238, 170, 60], [90, 50, 30], { fl: 4, tile: 1, short: '水果' }), n(5, '健康餐盒', [40, 40, 44], W, { fl: 4, tile: 1 }), p(5, { win: 'round' }), n(6, '協和藥局', [40, 120, 88], W));
+  add('laotai', 50, -1, n(7, '姚記煎包', [220, 70, 50], [255, 240, 190], { base: 'stall', fl: 2, short: '煎包' }), p(6), n(7, '洋洋衣櫥童裝店', [246, 200, 80], [170, 60, 50], { short: '童裝' }));
+  add('laotai', 84, -1, n(6, '大苑子', [80, 140, 60], W), n(7, '東菜市鹹酥雞', [230, 110, 40], W, { base: 'stall', short: '鹹酥雞', fl: 2 }));
+  add('laotai', 96, -1, n(8, '大一美食便當', [240, 190, 60], [150, 40, 30], { base: 'stall', short: '便當', fl: 2 }));
+  add('laotai', 114, -1, n(8, '台南半掩', [70, 66, 62], [240, 230, 210], { fl: 2 }));
+  add('laotai', 61, 1, n(8, '日系食品雜貨舖', [226, 60, 60], W, { short: '日系食品' }), k('lot', 9), n(8, '萊爾富', [214, 40, 50], W, { fl: 5, tile: 1 }), p(5, { fl: 2 }));
+  add('laotai', 86, 1, n(13, '品帥銀樓', [196, 40, 44], [250, 214, 110], { fl: 2, wall: [150, 172, 140] }));
+  add('laotai', 121, 1, n(10, '屈臣氏', [30, 150, 160], W, { fl: 4 }));
+  // 民生意麵：民生路二段兩側
+  add('minsheng', 116, 1, n(10, '合作金庫銀行', [30, 92, 160], W, { fl: 7, wall: [120, 128, 136], tile: 1, win: 'grid', short: '合作金庫' }), n(8, '收多易迷你倉庫', [240, 140, 40], W, { fl: 6, wall: [120, 128, 136], win: 'grid', short: '迷你倉' }), n(10, '富驛時尚酒店', [70, 52, 90], [246, 226, 180], { fl: 7, wall: [120, 128, 136], tile: 1, win: 'grid', short: '富驛酒店' }), n(10, '玉山銀行', [30, 130, 116], W, { fl: 7, wall: [120, 128, 136], win: 'grid' }));
+  add('minsheng', 72, 1, n(5, '九份礦工芋圓', [150, 60, 48], [252, 236, 200], { short: '芋圓', fl: 2 }), n(6, '合拍行旅', [60, 62, 68], W, { fl: 5, win: 'strip', wall: [198, 196, 190] }));
+  add('minsheng', 112, -1, n(7, '有飲', [226, 206, 170], [80, 54, 40]), n(8, '鄉村柴火雞', [186, 52, 40], [252, 232, 170], { roof: 'gable', roofC: [170, 70, 62], fl: 2 }), n(9, 'Oh!Yaki 燒肉', [36, 34, 36], [240, 90, 60], { short: '燒肉', wall: [214, 196, 176] }), n(8, '居然居民宿', [120, 96, 70], W, { short: '民宿', base: 'home' }), p(8, { fl: 2, wall: [236, 234, 228] }), n(8, '里來飲古早飲品', [92, 130, 110], W, { short: '里來飲', wall: [164, 178, 168] }));
+  add('minsheng', 14, -1, n(12, '青山茶行', [96, 108, 72], [236, 226, 190], { fl: 4, wall: [122, 126, 94], win: 'strip', roof: 'vault', stain: .3 }), n(7, '小聚點炸雞', [226, 90, 50], W, { short: '炸雞', fl: 2 }));
+  // 正宗榨菜：中華東路三段
+  add('zhacai', 96, 1, n(10, '中野安全帽', [230, 180, 40], [40, 40, 44], { fl: 2, wall: [150, 156, 162] }));
+  add('zhacai', 82, 1, n(9, '鴻曜商務空間', [60, 70, 90], W, { fl: 5, win: 'strip', short: '商務空間' }), n(10, '大愉藥局', [44, 140, 90], W, { fl: 4 }), n(9, '上全汽材', [200, 50, 46], W, { fl: 1, base: 'open', roof: 'gable', roofC: [204, 96, 98] }));
+  add('zhacai', 58, -1, n(16, '小北百貨', [226, 50, 44], [255, 236, 90], { fl: 2, d: 14, wall: [220, 214, 200] }));
+  add('zhacai', 10, -1, n(8, '隔壁宵夜', [44, 42, 48], [250, 210, 90], { fl: 2 }), n(13, '樂兒屋', [248, 196, 60], [70, 90, 170], { fl: 2, wall: [236, 226, 196] }));
+  // 布萊恩紅茶：正興街
+  add('brian', 6, 1, n(5, '國華街微疼', [214, 80, 100], W, { fl: 2, wall: [210, 210, 206], rib: 1, short: '微疼' }), n(7, '双利冰饌', [236, 236, 230], [180, 50, 60], { back: [.05, '双利冰饌', [236, 236, 230], [180, 50, 60], 1.6, 4.6] }), p(7), n(7, 'DoGa 香酥脆椒', [206, 44, 40], [252, 230, 150], { short: '脆椒' }));
+  add('brian', 26, 1, n(5, '雪淇冰', [120, 180, 214], W, { fl: 4 }));
+  add('brian', 55, 1, n(12, '靜山手創社', [86, 110, 96], [244, 236, 214], { fl: 5, short: '手創社' }));
+  add('brian', 82, 1, n(7, '孟娜服裝工作室', [180, 110, 140], W, { short: '服裝' }));
+  add('brian', 113, 1, n(9, '咕咕雞活力布坊', [240, 170, 60], [120, 50, 30], { short: '布坊' }), n(6, 'Midori 美睫', [150, 190, 150], [50, 70, 50], { short: '美睫' }), n(8, 'Hai-an 旅宿', [70, 90, 110], W, { short: '旅宿', base: 'home' }));
+  add('brian', 134, 1, n(9, '慶昌珠寶銀樓', [170, 30, 50], [250, 214, 110], { fl: 4, short: '慶昌珠寶' }));
+  add('brian', 62, -1, n(7, 'Bobby 漢堡', [230, 170, 50], [90, 40, 30], { fl: 2 }), p(5, { fl: 2 }), n(7, '京陶坊', [120, 84, 62], [246, 232, 206], { fl: 2 }), n(7, 'MOXI 焙茶', [70, 110, 80], W, { fl: 2 }), n(9, '淺草新天地', [196, 52, 48], [252, 236, 190], { fl: 2, lan: 1 }));
+  add('brian', 113, -1, n(8, '正隆布行', [60, 90, 150], W, { base: 'open' }), n(6, 'Ombra 冰淇淋', [240, 214, 190], [120, 60, 50]), n(6, '點綴服飾材料', [150, 100, 150], W), n(11, '南兜漫旅', [80, 84, 88], [240, 224, 190], { fl: 6, tile: 1, win: 'grid' }), n(6, '茜芙水晶', [130, 110, 170], W));
+  add('brian', 131, -1, n(7, '大帥服裝社', [50, 60, 90], W));
+  // 甜又鮮：府前路一段
+  add('tian', 21, 1, n(7, '公館手作', [214, 214, 222], K, { fl: 4, tile: 1, wall: [220, 220, 220] }), n(5, '清吉水果', [218, 74, 72], W, { fl: 5, tile: 1, base: 'stall' }), n(10, '維仁皮膚科診所', [110, 72, 70], [250, 236, 210], { fl: 6, wall: [150, 122, 116], tile: 1, win: 'strip', short: '皮膚科' }));
+  add('tian', 56, 1, n(6, 'FIJI', [50, 130, 170], W, { fl: 4 }), n(6, '歐美菸酒', [120, 40, 50], [246, 222, 160]), n(7, '律師事務所', [60, 66, 84], W, { fl: 4 }));
+  add('tian', 72, 1, n(10, '計程車客運', [246, 200, 50], [40, 40, 44], { fl: 4, short: '計程車' }));
+  add('tian', 103, 1, n(13, '府前藥局', [40, 140, 90], W, { fl: 5, tile: 1 }));
+  add('tian', 118, 1, n(14, '移民署服務站', [70, 90, 130], W, { fl: 5, tile: 1, win: 'grid', base: 'cols', short: '移民署' }));
+  add('tian', 62, -1, n(5, '皮膚科診所', [240, 244, 244], [36, 110, 120]), n(6, '錕羊肉', [176, 44, 38], [252, 234, 180], { base: 'stall' }), n(6, '得正', [40, 70, 60], W), n(7, '手作甘蔗紅茶', [120, 60, 40], [250, 230, 190], { short: '甘蔗紅茶' }));
+  add('tian', 83, -1, n(8, '木木海產粥', [40, 110, 150], W, { base: 'stall', short: '海產粥' }), n(6, '樹有風', [90, 120, 80], [246, 240, 220], { pots: 1 }), n(6, '羊肉密點', [150, 50, 44], W));
+  add('tian', 105, -1, n(7, '土地代書', [80, 80, 100], W), n(8, '活跳跳海產粥', [226, 90, 50], W, { base: 'stall', short: '海產粥' }));
+  // 茶の魔手：安和路一段（阿Q從安順橋那頭過來，這些在店對面和店後面）
+  add('chamo', 5, -1, n(8, '明德診所', [240, 244, 244], [30, 110, 120], { fl: 4, tile: 1 }), p(4, { fl: 2 }), n(8, '廣食堂便當', [226, 96, 40], W, { base: 'stall', short: '便當' }), n(10, '一友企業', [52, 80, 140], W, { base: 'shut' }), n(9, '動能食坊', [90, 150, 70], W));
+}
 
 </script>
 <script>
@@ -1707,16 +1755,6 @@ const KINDS = {
   palace(F, s, w, d, D, H) { const red = [170, 84, 66], wh = [226, 218, 204], or = [214, 120, 62], od = [176, 92, 46]; F.box(0, 0, w - 1, d - 1.6, 0, H - 2.6, (u, z) => z % 2.4 < .5 ? wh : u % 2 < .4 ? red : z % 2.4 > .9 ? [84, 96, 104] : [196, 170, 146], wh); for (let k = 0; k < 9; k++) F.box(0, 0, w + .4 - k * .75, d - k * d / 11, H - 2.6 + k * .28, H - 2.3 + k * .28, u => u % .5 < .14 ? od : or, (x, y) => (x * Math.cos(F.a) + y * Math.sin(F.a) + 900) % .5 < .14 ? od : or); for (let p = -w / 2 + 1; p < w / 2; p += 2.6) F.rod([p, D - .5, 0], [p, D - .5, H - 2.6], .2, red); },
   school(F, s, w, d, D, H, seed) { ground(F, w, d, [178, 168, 148], [166, 156, 138]); F.box(0, -D + 2.6, w, 5, 0, H, (u, z) => { const v = z % LEVEL; return v < .9 ? [214, 212, 204] : u % 2.6 < .4 ? [196, 192, 182] : v > 2.4 ? [186, 182, 172] : [112, 128, 134]; }, [180, 174, 162]); F.wall(-w / 2, w / 2, D - .1, 0, 1.7, (u, z) => z < .7 ? (z > .6 ? [206, 198, 182] : [188, 130, 104]) : u % 2.4 < .3 ? [206, 198, 182] : z > 1.6 || u % .3 < .07 ? [92, 112, 100] : null); for (let k = 0; k < Math.floor(w / 5); k++) { const p = -w / 2 + 2.5 + k * 5; F.rod([p, D - 1.6, 0], [p, D - 1.6, 2.6], .2, [104, 84, 68]); leafy(F, p, D - 1.6, 2.4, 1.6, seed + k, LEAF, 60); } },
 };
-/* 國安街55巷的忠杰宮：灰色洗石子圍牆、前後兩殿，紅屋簷、藍綠彩帶和翹起的屋脊 */
-KINDS.temple = (F, s, w, d, D, H) => {
-  const gray = (u, z) => z < .7 ? [128, 124, 126] : u % 3.4 < .3 ? [156, 150, 152] : [176, 170, 172], red = [166, 48, 40], blue = [44, 86, 160], teal = [58, 142, 128], gold = [222, 176, 74], tile = [178, 92, 52], td = [146, 70, 42];
-  F.box(0, 0, w - .6, d - 1, 0, 4.4, gray, [150, 144, 142]); F.box(0, 0, w - .4, d - .8, 4.4, 4.7, blue, teal);
-  for (const [p, W, z] of [[-w * .24, w * .44, H - 1.4], [w * .24, w * .4, H - 2.6]]) {
-    F.box(p, 0, W, d - 1.2, 4.7, z - 1.6, (u, y) => y > z - 2.2 ? teal : u < .4 || W - u < .4 ? red : y > 5.6 && y < 6.2 && Math.abs(u - W / 2) < .8 ? [84, 70, 66] : [190, 182, 182], red);
-    for (let k = 0; k < 9; k++) F.box(p, 0, (W + .8) * (1 - k * .105), d - .2, z - 1.6 + k * .3, z - 1.3 + k * .3, k ? [184, 176, 176] : blue, (x, y) => (x * Math.cos(F.a) + y * Math.sin(F.a) + 900) % .5 < .14 ? td : tile, [k % 2 ? red : blue, tile, red, tile]);
-    F.box(p, 0, .5, d - .4, z + 1.1, z + 1.7, gold, red); for (const e of [-1, 1]) for (let k = 0; k < 5; k++) F.box(p, e * (d / 2 - .4 + k * .16), .34, .4, z + 1.6 + k * k * .1, z + 2 + k * k * .1, k > 2 ? teal : gold, red); }
-};
-KINDS.temple.h = 9.6;
 /* 巧味左邊同一棟的機車行：兩側黃褐牆柱開圓洞，中間是馬賽克陽台帶和內縮的窗，一樓灰棚子 */
 const MOSAIC = (u, z) => (Math.floor(u / .16) + Math.floor(z / .16)) % 2 ? [204, 204, 202] : [188, 188, 188], HOLE = (d, dx, dy) => d > 1 ? 0 : d > .84 ? [116, 78, 62] : dy < -.3 ? [206, 204, 196] : dx > .12 && dx < .24 ? [104, 92, 84] : [66, 62, 64], TAN = [200, 166, 108];
 const tinLoft = (F, w, r, d, H) => { F.box(0, r, w - .3, d, H, H + 1.9, (u, z) => z < H + .5 ? [178, 178, 174] : u % 3.4 < .22 ? [150, 78, 62] : u % 3.4 < 1.5 ? [70, 84, 116] : [84, 72, 66], [150, 132, 116]); for (let k = 0; k < 6; k++) F.box(0, r + .5 - k * .3, w + .2, d + 1 - k * .6, H + 1.9 + k * .13, H + 2.03 + k * .13, [128, 104, 88], (x, y) => (x * Math.cos(F.a) + y * Math.sin(F.a) + 900) % .5 < .12 ? [132, 110, 94] : [160, 138, 120]); }; // 頂樓的鐵皮加蓋
@@ -1777,9 +1815,9 @@ function placeStreet(list) {
       if (!ok) { SKIPPED.push([g.r, Math.round(m), g.side, s.kind || s.fascia?.[0] || '']); continue; } m += s.w; const rect = obb(x, y, a, W - .1, D); // 門面朝路
       for (const h of around(houseIx, x, y, Math.hypot(W, D) / 2 + 4)) if (!h.spec && (inHouse(h.p, rect) || within(h.p, x, y) || inHouse(corners(x, y, a, W, D).flat(), obb(h.cx, h.cy, 0, .5, .5)))) h.gone = true;
       for (const p of around(propIx, x, y, Math.hypot(W, D) / 2 + 2)) if (p.t !== 'G' && within(corners(x, y, a, W, D).flat(), p.x, p.y)) p.gone = true;
-      const H = KINDS[s.kind]?.h ? KINDS[s.kind].h : s.kind === 'garden' ? 4 : s.kind === 'fence' ? 5.2 : s.kind === 'carport' ? 9.4 : s.fl === 1 ? 3.4 : 3 + (s.fl - 1) * LEVEL + .3, spec = { ...s, W: W - .08, D, side: g.side, vis };
-      addHouse({ p: corners(x, y, a, W - .08, D).flat(), h: H, f: [1, 0, 0, 0], lot: 1, spec, a, hang: s.blades || s.top ? 3 : 1 });
-      if (!vis) for (const b of s.blades || []) { const u = (b[0] - .5) * W, px = x + Math.cos(a) * u - Math.sin(a) * (D / 2 + .15), py = y + Math.sin(a) * u + Math.cos(a) * (D / 2 + .15); addBit(px, py, a, { id: 'bl' + px.toFixed(0) + '_' + py.toFixed(0), half: 3, tall: b[5] + [...b[1]].length * 1.7 + 1, hide: 1, draw: () => blade(local(a), 0, 0, b, true) }); } } }
+      const H = KINDS[s.kind]?.h ? KINDS[s.kind].h : s.kind === 'garden' ? 4 : s.kind === 'fence' ? 5.2 : s.kind === 'carport' ? 9.4 : s.fl === 1 ? 3.4 : 3 + (s.fl - 1) * LEVEL + .3, spec = { ...s, W: W - .08, D, side: g.side, vis }; if (!vis && s.back && !s.blades) spec.blades = [s.back];
+      addHouse({ p: corners(x, y, a, W - .08, D).flat(), h: H, f: [1, 0, 0, 0], lot: 1, spec, a, hang: spec.blades || s.top ? 3 : 1 });
+      if (!vis) for (const b of spec.blades || []) { const u = (b[0] - .5) * W, px = x + Math.cos(a) * u - Math.sin(a) * (D / 2 + .15), py = y + Math.sin(a) * u + Math.cos(a) * (D / 2 + .15); addBit(px, py, a, { id: 'bl' + px.toFixed(0) + '_' + py.toFixed(0), half: 3, tall: b[5] + [...b[1]].length * 1.7 + 1, hide: 1, draw: () => blade(local(a), 0, 0, b, true) }); } } }
 }
 /* 店家左右的鄰居：貼著店面往兩邊排，門面和店對齊；遇到真的巷口就往外讓 */
 function placeNear(site, N) {
