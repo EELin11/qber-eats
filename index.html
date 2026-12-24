@@ -1152,10 +1152,10 @@ const NEAR = {
     { w: 7, d: 10, fl: 2, wall: [204, 204, 198], rib: 1, base: 'shut', win: 'slats', awn: [38, 110, 84], roof: 'tin', roofC: [170, 172, 168] } ] },
   ayao: { side: -1, turn: .55, L: [
     { w: 6.5, d: 12, fl: 4, wall: [204, 176, 128], base: 'arcade', win: 'band', bbf: ['售', [240, 240, 232], [208, 48, 52]] },
-    { w: 9, d: 12, fl: 3, wall: [92, 92, 96], base: 'open', win: 'none', fascia: ['機車行', [206, 44, 48], [250, 248, 240]], bbf: ['機車保養', [226, 228, 226], [70, 76, 84]], blades: [[.95, '換機油', [198, 40, 44], [250, 248, 240], 1.3, 3.4]] },
+    { w: 9, d: 12, fl: 3, wall: [92, 92, 96], base: 'open', win: 'none', fascia: ['機車行', [206, 44, 48], [250, 248, 240]], bbf: ['Yamaha', [226, 228, 226], [70, 76, 84], 1.75], blades: [[.95, '換機油', [198, 40, 44], [250, 248, 240], 1.3, 3.4]] },
     { w: 5.5, d: 11, fl: 3, wall: [150, 146, 140], base: 'open', win: 'bars', blades: [[.3, '東星西藥房', [90, 122, 154], [248, 248, 240], 1.4, 4.4]] },
     { w: 7, d: 11, fl: 4, wall: [190, 180, 164], base: 'shut', win: 'bars', ac: 2, stain: .5 } ], R: [
-    { gap: 7 }, { w: 9, d: 14, fl: 5, wall: [222, 192, 142], base: 'shut', win: 'bars', fascia: ['茶盛世', [44, 84, 168], [248, 248, 244]], bbf: ['正北區4車電梯墅', [88, 62, 52], [246, 232, 200]], blades: [[.95, '茶盛世', [44, 84, 168], [248, 248, 244], 1.6, 4.8]] },
+    { gap: 7 }, { w: 9, d: 14, fl: 5, wall: [222, 192, 142], base: 'shut', win: 'bars', fascia: ['茶盛世', [44, 84, 168], [248, 248, 244]], blades: [[.95, '茶盛世', [44, 84, 168], [248, 248, 244], 1.6, 4.8]] },
     { w: 8, d: 12, fl: 4, wall: [90, 98, 108], tile: 1, base: 'glass', win: 'strip', fascia: ['診所', [48, 50, 54], [240, 236, 224]] },
     { w: 8, d: 12, fl: 4, wall: [198, 200, 202], tile: 1, base: 'open', win: 'band', fascia: ['喜得', [214, 92, 74], [60, 30, 30]] } ] },
   zhacai: { side: 1, turn: .5, L: [
@@ -1552,7 +1552,7 @@ const alongRoute = (id, tail) => { // 道路中心線：公尺 → 位置與方�
   const at = d => { let i = 1; while (i < p.length - 1 && cum[i] < d) i++; const a = p[i - 1], b = p[i], L = cum[i] - cum[i - 1] || 1, t = (d - cum[i - 1]) / L; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, w: a[2] }; };
   return (m, span = 5) => { const d = m * MAP.unit, q = at(d), A = at(d - span), B = at(d + span); return { ...q, a: Math.atan2(B.y - A.y, B.x - A.x) }; };
 };
-const board = (t, bg, fg, w, h, pad = .12) => { const n = [...t].length, sz = Math.min(h - pad * 2, (w - pad * 2) / n), f = mark(t, (w - sz * n) / 2, (h - sz) / 2, sz), tex = z0 => { const q = (a, z) => f(a, z - z0) ? fg : a < .09 || w - a < .09 || z - z0 < .09 || z0 + h - z < .09 ? bg.map(v => v * .72) : bg; q.aa = true; return q; }; return tex; };
+const board = (t, bg, fg, w, h, pad = .12, right = 0) => { const g = /^[ -~]+$/.test(t) ? .66 : 1, n = [...t].length * g, sz = Math.min(right || 9, h - pad * 2, (w - pad * 2) / n), f = mark(t, right ? w - sz * n - .45 : (w - sz * n) / 2, (h - sz) / 2, sz, g), tex = z0 => { const q = (a, z) => f(a, z - z0) ? fg : a < .09 || w - a < .09 || z - z0 < .09 || z0 + h - z < .09 ? bg.map(v => v * .72) : bg; q.aa = true; return q; }; return tex; };
 /* 直式招牌：w 寬，從 z0 往上，兩面都有字 */
 function blade(F, p, r, [, t, bg, fg, w, z0], pole) {
   const n = [...t].length, sz = Math.min(w - .3, n > 4 ? 1.25 : 1.6), h = n * sz + .4, f = down(t, (w - sz) / 2, z0 + h - .2 - sz, sz), tex = (a, z) => f(a, z) ? fg : a < .08 || w - a < .08 || z < z0 + .08 || z > z0 + h - .08 ? bg.map(v => v * .72) : bg; tex.aa = true;
@@ -1634,7 +1634,7 @@ function extras(F, s, w, d, D, H, seed, C0, dk) {
   if (s.lan) for (let k = 0; k < Math.floor(w / 1.1); k++) F.ell(-w / 2 + .7 + k * 1.1, D + 1.1, 2.75, [.27, .27, .3], lamp(226, 60, 44));
   if (s.stripe && !s.fascia) { const c = s.stripe; F.box(0, D + .22, w + .1, .44, 2.9, 3.9, (u, z) => c[Math.min(c.length - 1, Math.floor((z - 2.9) / 1 * c.length))], [230, 228, 222]); }
   if (s.bb) { const [t, bg, fg] = s.bb, W1 = Math.max(w * .94, Math.min(w + 2, 6)), z0 = H + .9, h1 = 3, r = s.vis ? D - .5 : -D + .6, tex = board(t, bg, fg, W1, h1, .5)(z0); F.box(0, r, W1, .22, z0, z0 + h1, bg, steelC, [tex, bg, tex, bg]); for (let p = -W1 / 2 + .4; p < W1 / 2; p += 1.5) { F.rod([p, r - .3, H], [p, r - .3, z0 + h1], .07, steelC); F.rod([p, r - 1.8, H], [p, r - .3, z0 + 2.2], .06, steelC); } for (const p of [-.3, .3]) F.rod([p * W1, r, z0 + h1], [p * W1, r + 1, z0 + h1 + .4], .05, steelC); }
-  if (s.bbf) { const [t, bg, fg] = s.bbf, W1 = w * .84, z0 = s.fascia ? 4.9 : 4.2, h1 = Math.min(H - z0 - .3, Math.max(2, W1 * .5), 4.2), n = [...t].length; if (h1 > 1) { const tex = board(t, bg, fg, W1, h1, .35)(z0); F.box(0, D + .2, W1, .3, z0, z0 + h1, bg, bg, [tex, bg, bg, bg]); } } // 掛在牆面上的大看板
+  if (s.bbf) { const [t, bg, fg, right] = s.bbf, W1 = w * .84, z0 = s.fascia ? 4.9 : 4.2, h1 = Math.min(H - z0 - .3, Math.max(2, W1 * .5), 4.2), n = [...t].length; if (h1 > 1) { const tex = board(t, bg, fg, W1, h1, .35, right)(z0); F.box(0, D + .2, W1, .3, z0, z0 + h1, bg, bg, [tex, bg, bg, bg]); } } // 掛在牆面上的大看板
   if (s.toys) { const [e, t, bg, fg] = s.toys, W1 = w - 1.6, z0 = 4.1, h1 = 2.3, k = 1.62, f = [.5, 13.6].flatMap(u => [mark(e, u, z0 + .34, k, .62), mark(t, u + e.length * k * .62 + .15, z0 + .34, k)]), tex = (u, z) => f.some(q => q(u, z)) ? fg : u < .1 || W1 - u < .1 || z < z0 + .1 || z > z0 + h1 - .1 ? [252, 240, 246] : bg; tex.aa = true; F.box(0, D + .2, W1, .3, z0, z0 + h1, bg, bg, [tex, bg, bg, bg]); } // 很長的招牌：店名靠左再重複一次，等餐時也看得到整個名字
   if (s.stand) { const [t, bg, fg] = s.stand, h1 = [...t].length * .62 + .3, f = down(t, .16, h1 - .65, .6), tex = (u, z) => f(u, z) ? fg : bg; F.box(w * .36, D + 1.5, .92, .1, 0, h1, bg, bg, [tex, bg, bg, bg]); }
   if (s.tower && s.vis) { const p = -w / 2 + .9, r = D - .2, top = Math.max(H + 1.5, 8); lattice(F, p, r, 0, top + .4, .55); blade(F, p, r - .4, [0, s.tower[0], s.tower[1], s.tower[2], 1.9, Math.max(3.4, top - [...s.tower[0]].length * 1.5)]); }
