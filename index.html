@@ -42,6 +42,7 @@ SOFTWARE.
   #top { top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); max-width: min(340px, 56vw); }
   #title { font-weight: 600; } #where { color: var(--muted); } #clock { font-variant-numeric: tabular-nums; }
   #tools { margin-top: 8px; display: flex; gap: 6px; width: max-content; } #tools button { min-width: 40px; justify-content: center; padding: 6px 10px; } #tools button:disabled { background: rgba(255,255,255,.94); } #sky, #in, #race-go, #gear { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(255,255,255,.94); } #tools svg { fill: currentColor; flex: none; } #zoom-wrap { position: relative; } #zoom { position: absolute; top: calc(100% + 5px); left: 0; display: flex; z-index: 3; } #zoom button { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; } #zoom button + button { margin-left: -1px; } #sky .sun, #sky[data-next="白天"] .moon { display: none; } #sky[data-next="白天"] .sun { display: inline; }
+  @media (max-width: 355px) { #sky { gap: 0; } #sky span { font-size: 0; } }
   @media (hover: hover) { #sky:hover, #in:hover:enabled, #race-go:hover:enabled, #gear:hover { background: var(--ink); color: #fff; } }
   #map { top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 132px; text-align: right; color: var(--muted); font-size: 12px; }
   body:not(.home) { --muted: #46535d; } body.night:not(.home) #title, body.night:not(.home) #clock { color: #f5f1e6; } body.night:not(.home) #where, body.night:not(.home) #map, body.night:not(.home) #foot { color: #c6d2e8; } body.night:not(.home) #foot button:hover { color: #fff; }
@@ -2064,12 +2065,12 @@ function whereIs(p, t) { t = clamp(t, 0, p.T); let i = p.seg.length - 1; while (
 const SKY = { pick: null, from: null, at: 0, out: null }; // pick：null 是跟著時間
 const clockHour = () => { const n = new Date(); return params.has('hour') ? +params.get('hour') : n.getHours() + n.getMinutes() / 60; };
 function skyNow() {
-  const real = skyAt(clockHour()), isNight = real.night > .5; if (SKY.pick && (SKY.pick === 'night') === isNight && !SKY.from) SKY.pick = null; // 時間走到同一邊就恢復自動
+  const real = skyAt(clockHour()), same = SKY.pick === 'night' ? real.night >= .98 : real.night <= .02; if (SKY.pick && same && !SKY.from) SKY.pick = null; // 外面真的全亮或全黑時才恢復自動；清晨、傍晚照玩家選的
   const to = SKY.pick ? skyAt(SKY.pick === 'night' ? 22 : 12) : real; let o = to;
   if (SKY.from) { const k = STILL ? 1 : (performance.now() - SKY.at) / 700; if (k >= 1) SKY.from = null; else { const e = ease(k), m = (a, b) => Math.round(lerp(a, b, e) * 50) / 50; o = { mul: to.mul.map((v, i) => m(SKY.from.mul[i], v)), night: m(SKY.from.night, to.night), h: to.h }; } }
-  const next = to.night > .5 ? '白天' : '夜晚'; if ($('sky').dataset.next !== next) { $('sky').dataset.next = next; $('sky').querySelector('span').textContent = next; } return SKY.out = o;
+  const next = to.night > .5 ? '白天' : '夜晚'; if ($('sky').dataset.next !== next) { $('sky').dataset.next = next; $('sky').querySelector('span').textContent = '切' + next; } return SKY.out = o;
 }
-function flipSky() { const cur = SKY.pick ? SKY.pick === 'night' : skyAt(clockHour()).night > .5; SKY.from = SKY.out; SKY.at = performance.now(); const go = cur ? 'day' : 'night'; SKY.pick = (go === 'night') === skyAt(clockHour()).night > .5 ? null : go; }
+function flipSky() { const cur = SKY.pick ? SKY.pick === 'night' : skyAt(clockHour()).night > .5; SKY.from = SKY.out; SKY.at = performance.now(); SKY.pick = cur ? 'day' : 'night'; }
 $('sky').addEventListener('click', flipSky);
 function skyAt(h) {
   const K = [[0, .4, .45, .74, 1], [5, .44, .48, .74, 1], [6.2, .98, .86, .82, .1], [8, 1, .99, .96, 0], [15.5, 1.02, 1, .93, 0], [17.3, 1.04, .86, .72, .12], [18.6, .56, .54, .78, .9], [20, .42, .47, .76, 1], [24, .4, .45, .74, 1]];
