@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qber-Eats">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Qber-Eats</title>
 <meta name="description" content="超Q快送">
 <meta property="og:type" content="website">
@@ -36,6 +43,7 @@ SOFTWARE.
   :root { --ink: #1c1b19; --muted: #6f6b63; --line: #dcd8cf; --paper: #fff; --teal: #1f7f7f; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: var(--paper); color: var(--ink); }
+  @media (display-mode: standalone) { html, body { height: 100vh; overscroll-behavior: none; } body { -webkit-touch-callout: none; } } /* 加到主畫面、全螢幕開啟時 */
   body { font: 14px/1.55 ui-monospace, "Cascadia Mono", Consolas, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", monospace; overflow: hidden; }
   #stage { position: fixed; inset: 0; overflow: hidden; }
   .home #title, .home #foot button, .home #foot span { background: rgba(255,255,255,.92); padding: 2px 8px; } .home #title { display: inline-block; } .home #c { cursor: pointer; }
@@ -43,12 +51,12 @@ SOFTWARE.
   #c { position: absolute; max-width: none; transition: opacity .35s; }
   #c.fade { opacity: 0; } #c.glide { transition: opacity .35s, left .35s, top .35s, width .35s, height .35s; } @media (prefers-reduced-motion: reduce) { #c.glide { transition: none; } }
   .at { position: fixed; z-index: 2; }
-  #top { top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); max-width: min(340px, 56vw); }
+  #top { top: max(14px, calc(env(safe-area-inset-top) + 8px)); left: max(16px, env(safe-area-inset-left)); max-width: min(340px, 56vw); }
   #title { font-weight: 600; } #where { color: var(--muted); } #clock { font-variant-numeric: tabular-nums; }
   #tools { margin-top: 8px; display: flex; gap: 6px; width: max-content; } #tools button { min-width: 40px; justify-content: center; padding: 6px 10px; } #tools button:disabled { background: rgba(255,255,255,.94); } #sky-wrap { position: relative; } #now { position: absolute; top: calc(100% + 5px); left: 0; width: 100%; z-index: 2; white-space: nowrap; } #sky, #now, #in, #race-go, #gear { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(255,255,255,.94); } #tools svg { fill: currentColor; flex: none; } #zoom-wrap { position: relative; } #zoom { position: absolute; top: calc(100% + 5px); left: 0; display: flex; z-index: 3; } #zoom button { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; } #zoom button + button { margin-left: -1px; } #sky .sun, #sky[data-next="白天"] .moon { display: none; } #sky[data-next="白天"] .sun { display: inline; }
   @media (max-width: 355px) { #sky, #now { gap: 0; } #sky span, #now span { font-size: 0; } }
   @media (hover: hover) { #sky:hover, #now:hover, #in:hover:enabled, #race-go:hover:enabled, #gear:hover { background: var(--ink); color: #fff; } }
-  #map { top: max(14px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: 132px; text-align: right; color: var(--muted); font-size: 12px; }
+  #map { top: max(14px, calc(env(safe-area-inset-top) + 8px)); right: max(16px, env(safe-area-inset-right)); width: 132px; text-align: right; color: var(--muted); font-size: 12px; }
   body:not(.home) { --muted: #46535d; } body.night:not(.home) #title, body.night:not(.home) #clock { color: #f5f1e6; } body.night:not(.home) #where, body.night:not(.home) #map, body.night:not(.home) #foot { color: #c6d2e8; } body.night:not(.home) #foot button:hover { color: #fff; }
   #map canvas { width: 132px; height: 132px; display: block; }
   #bar { left: 50%; transform: translateX(-50%); bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px)); width: min(540px, calc(100vw - 24px)); text-align: center; }
@@ -68,11 +76,11 @@ SOFTWARE.
   #gear { position: relative; min-width: 40px; min-height: 40px; justify-content: center; border: 1px solid var(--ink); cursor: pointer; } #gear input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; } #gear:focus-within:has(:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }
   #peek { display: block; width: 216px; margin-top: 6px; border: 1px solid var(--ink); image-rendering: pixelated; }
   #race { position: fixed; inset: 0; z-index: 5; background: #e9ece4; overflow: hidden; user-select: none; -webkit-user-select: none; } #race-c { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; outline: 0; }
-  #race-top { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; } #race-sec { margin-left: auto; background: #fff; border: 1px solid var(--ink); padding: 8px 10px; min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+  #race-top { position: absolute; top: max(12px, calc(env(safe-area-inset-top) + 8px)); left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; } #race-sec { margin-left: auto; background: #fff; border: 1px solid var(--ink); padding: 8px 10px; min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
   #race-bar { flex: 1; max-width: 460px; margin: 0 14px 0 auto; height: 8px; background: #fff; border: 1px solid var(--ink); position: relative; } #race-bar i { position: absolute; font-style: normal; font-size: 12px; font-weight: 700; line-height: 18px; padding: 0 5px; transform: translateX(-50%); border: 1px solid var(--ink); white-space: nowrap; } #race-cat { top: -20px; background: #f58a2c; } #race-me { top: 7px; background: #2f64cf; color: #fff; }
   #race-big { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(56px, 15vmin, 120px); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; opacity: 0; pointer-events: none; } #race-big.small { font-size: clamp(32px, 8vmin, 60px); -webkit-text-stroke-width: 7px; } #race-big.go { animation: race-pop .95s steps(12) both; } @keyframes race-pop { 0% { opacity: 1; transform: scale(1.5); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { @keyframes race-pop { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
   #race-load { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; background: #efe9dc; font-weight: 700; padding: 24px; text-align: center; z-index: -1; } #race-load:not([hidden]) { z-index: 1; } #race-top { z-index: 2; } #race-load:not([hidden]) ~ #race-tip { display: none; }
-  #race-tip { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); margin: 0; background: rgba(255,255,255,.92); padding: 2px 8px; font-weight: 500; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+  #race-tip { position: absolute; left: 50%; top: max(72px, calc(env(safe-area-inset-top) + 60px)); transform: translateX(-50%); margin: 0; background: rgba(255,255,255,.92); padding: 2px 8px; font-weight: 500; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
   #race-tilt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 20px; background: #fff; border-width: 2px; font-size: 18px; font-weight: 700; white-space: nowrap; } #race-tilt svg { fill: currentColor; } #race-tilt[aria-pressed="true"] { background: #ffb869; } #race-load:not([hidden]) ~ #race-tilt { display: none; }
   #race-end { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; width: min(360px, calc(100vw - 24px)); background: #fff; border: 2px solid var(--ink); padding: 12px 12px 16px; text-align: center; } #race-end canvas { width: 100%; display: block; image-rendering: pixelated; border: 1px solid var(--ink); } #race-end p { margin: 8px 0; text-wrap: balance; } #race-time { color: var(--muted); font-size: 13px; }
   [hidden] { display: none !important; }
