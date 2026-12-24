@@ -489,7 +489,7 @@ function lettering(text) {
   if (textCache.has(text)) return textCache.get(text);
   const n = [...text].length, px = 64, cv = document.createElement('canvas'); cv.width = n * px; cv.height = px;
   const c = cv.getContext('2d', { willReadFrequently: true }); c.font = '700 60px "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  [...text].forEach((ch, k) => c.fillText(ch, k * px + px / 2, px / 2 + 3)); const D = c.getImageData(0, 0, n * px, px).data;
+  [...text].forEach((ch, k) => c.fillText(ch, k * px + px / 2, px / 2 + (/[gjpqy]/.test(text) ? -7 : 3))); /* 有尾巴的英文字母往上移，才不會被切掉 */ const D = c.getImageData(0, 0, n * px, px).data;
   const on = (u, v) => u >= 0 && v >= 0 && u < n && v < 1 && D[((v * px | 0) * n * px + (u * px | 0)) * 4 + 3] > 120; on.n = n; textCache.set(text, on); return on;
 }
 
@@ -1159,10 +1159,10 @@ const NEAR = {
     { w: 8, d: 12, fl: 4, wall: [90, 98, 108], tile: 1, base: 'glass', win: 'strip', fascia: ['診所', [48, 50, 54], [240, 236, 224]] },
     { w: 8, d: 12, fl: 4, wall: [198, 200, 202], tile: 1, base: 'open', win: 'band', fascia: ['喜得', [214, 92, 74], [60, 30, 30]] } ] },
   zhacai: { side: 1, turn: .5, L: [
-    { w: 8.4, d: 13, fl: 2, wall: [206, 210, 214], base: 'shut', win: 'none', fascia: ['系統家具', [86, 104, 126], [246, 246, 242]], awn: [58, 142, 92], tower: ['正宗榨菜肉絲麵', [48, 62, 76], [246, 246, 240]] },
+    { w: 8.4, d: 13, fl: 2, wall: [206, 210, 214], base: 'shut', win: 'none', fascia: ['三商美福', [86, 104, 126], [246, 246, 242]], awn: [58, 142, 92], tower: ['正宗榨菜肉絲麵', [48, 62, 76], [246, 246, 240]] },
     { w: 13, d: 12, fl: 1, wall: [196, 180, 148], rib: 1, base: 'shut', win: 'none', roof: 'tin', roofC: [172, 166, 150] },
     { w: 9, d: 12, fl: 3, wall: [212, 206, 194], base: 'shut', win: 'band' } ], R: [
-    { gap: .8 }, { w: 22, d: 14, fl: 2, wall: [232, 160, 188], base: 'shut', win: 'none', stripe: [[222, 128, 170], [240, 184, 206], [240, 184, 206]], bbf: ['歡樂童年盡在玩具百貨', [240, 178, 204], [54, 104, 178]] },
+    { gap: .8 }, { w: 22, d: 14, fl: 2, wall: [232, 160, 188], base: 'shut', win: 'none', stripe: [[222, 128, 170], [240, 184, 206], [240, 184, 206]], toys: ['toys', '生活百貨', [240, 178, 204], [44, 88, 172]] },
     { w: 11, d: 13, fl: 3, wall: [128, 144, 162], base: 'glass', win: 'curtain' },
     { w: 8, d: 12, fl: 4, wall: [216, 212, 202], base: 'open', win: 'band', blades: [[.2, '家電', [206, 52, 48], [250, 246, 236], 1.5, 4.6]] } ] },
   qiaowei: { side: -1, turn: .55, L: [
@@ -1635,6 +1635,7 @@ function extras(F, s, w, d, D, H, seed, C0, dk) {
   if (s.stripe && !s.fascia) { const c = s.stripe; F.box(0, D + .22, w + .1, .44, 2.9, 3.9, (u, z) => c[Math.min(c.length - 1, Math.floor((z - 2.9) / 1 * c.length))], [230, 228, 222]); }
   if (s.bb) { const [t, bg, fg] = s.bb, W1 = Math.max(w * .94, Math.min(w + 2, 6)), z0 = H + .9, h1 = 3, r = s.vis ? D - .5 : -D + .6, tex = board(t, bg, fg, W1, h1, .5)(z0); F.box(0, r, W1, .22, z0, z0 + h1, bg, steelC, [tex, bg, tex, bg]); for (let p = -W1 / 2 + .4; p < W1 / 2; p += 1.5) { F.rod([p, r - .3, H], [p, r - .3, z0 + h1], .07, steelC); F.rod([p, r - 1.8, H], [p, r - .3, z0 + 2.2], .06, steelC); } for (const p of [-.3, .3]) F.rod([p * W1, r, z0 + h1], [p * W1, r + 1, z0 + h1 + .4], .05, steelC); }
   if (s.bbf) { const [t, bg, fg] = s.bbf, W1 = w * .84, z0 = s.fascia ? 4.9 : 4.2, h1 = Math.min(H - z0 - .3, Math.max(2, W1 * .5), 4.2), n = [...t].length; if (h1 > 1) { const tex = board(t, bg, fg, W1, h1, .35)(z0); F.box(0, D + .2, W1, .3, z0, z0 + h1, bg, bg, [tex, bg, bg, bg]); } } // 掛在牆面上的大看板
+  if (s.toys) { const [e, t, bg, fg] = s.toys, W1 = w - 1.6, z0 = 4.1, h1 = 2.3, k = 1.62, f = [.5, 13.6].flatMap(u => [mark(e, u, z0 + .34, k, .62), mark(t, u + e.length * k * .62 + .15, z0 + .34, k)]), tex = (u, z) => f.some(q => q(u, z)) ? fg : u < .1 || W1 - u < .1 || z < z0 + .1 || z > z0 + h1 - .1 ? [252, 240, 246] : bg; tex.aa = true; F.box(0, D + .2, W1, .3, z0, z0 + h1, bg, bg, [tex, bg, bg, bg]); } // 很長的招牌：店名靠左再重複一次，等餐時也看得到整個名字
   if (s.stand) { const [t, bg, fg] = s.stand, h1 = [...t].length * .62 + .3, f = down(t, .16, h1 - .65, .6), tex = (u, z) => f(u, z) ? fg : bg; F.box(w * .36, D + 1.5, .92, .1, 0, h1, bg, bg, [tex, bg, bg, bg]); }
   if (s.tower && s.vis) { const p = -w / 2 + .9, r = D - .2, top = Math.max(H + 1.5, 8); lattice(F, p, r, 0, top + .4, .55); blade(F, p, r - .4, [0, s.tower[0], s.tower[1], s.tower[2], 1.9, Math.max(3.4, top - [...s.tower[0]].length * 1.5)]); }
   if (s.duct) { const p = w / 2 - .7; F.rod([p, D + .3, 2.6], [p, D + .3, H + .8], .2, ALU); F.rod([p, D + .3, H + .8], [p, D - .8, H + .8], .2, ALU); }
