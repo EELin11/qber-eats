@@ -2374,12 +2374,12 @@ const RACE = (() => {
       const fresh = g.hurt <= 0; if (dx > 0 && rx - dx < 1.6) { g.x = o.x - rx; g.v = Math.min(g.v, fresh ? 9 : o.v); } else { g.y = o.y + side * ry; if (fresh) g.v = Math.min(g.v, 16); } // 車子是實心的：從後面追撞停在車尾，擦撞被推到旁邊
       if (fresh) { g.hurt = 1; g.shake = 1; g.boost = 0; if (g.wheel < .62) g.wheel = .7; o.v = 17; pop('叭——！'); beep(330, .4, .06, 'square', 300); const go = o.y + side * 3.6; g.ty = go > 5.6 || go < -5 ? o.y - side * 3.6 : go; } }
     if (run) for (const f of g.fishes) if (!f.got && Math.abs(f.x - g.x - 1.4) < 1.6 && Math.abs(f.y - g.y) < 1.9) { f.got = 1; g.fish++; g.boost = 1.1; g.wheel = g.wheel < .62 ? Math.min(g.wheel, .16) : 0; pop('小魚乾！'); beep(900, .2, .05, 'triangle', 1500); }
-    if (run && (g.x >= LEN || c.x >= LEN)) { if (g.won === null) { g.won = g.x >= c.x; g.gap = 0; g.last = g.x >= c.x ? 1 : 0; } if (g.x >= LEN) finish(); }
+    if (run && (g.x >= LEN || c.x >= LEN)) { g.won = g.x >= c.x; finish(); } // 誰先到終點就結束
     hum();
   }
   function finish() {
-    g.phase = 'end'; const s = g.clock, best = save.best && save.best < s ? save.best : null; if (!best) { save.best = Math.round(s * 100) / 100; store(); } pop(g.won ? '你贏了！' : '阿Q贏了！', 1); [[g.won ? 784 : 660, 0], [g.won ? 988 : 587, 140], [g.won ? 1319 : 523, 280]].forEach(([f, d]) => setTimeout(() => beep(f, .5, .06, 'triangle'), d));
-    el('race-said').textContent = g.won ? '「喵嗚……」阿Q盯著你，不服氣地說再比一次～' : '「喵～」阿Q贏了，得意地咧嘴笑～'; el('race-time').textContent = '你的時間 ' + s.toFixed(2) + ' 秒' + (best ? '，最快 ' + best.toFixed(2) + ' 秒' : '，是目前最快的一次！') + '　吃到 ' + g.fish + ' 條小魚乾'; setTimeout(() => { if (g.phase === 'end') { el('race-end').hidden = false; el('race-again').focus({ preventScroll: true }); } }, 1300);
+    g.phase = 'end'; const s = g.clock, best = save.best && save.best < s ? save.best : null; if (g.won && !best) { save.best = Math.round(s * 100) / 100; store(); } pop(g.won ? '你贏了！' : '阿Q贏了！', 1); [[g.won ? 784 : 660, 0], [g.won ? 988 : 587, 140], [g.won ? 1319 : 523, 280]].forEach(([f, d]) => setTimeout(() => beep(f, .5, .06, 'triangle'), d));
+    el('race-said').textContent = g.won ? '「喵嗚……」阿Q盯著你，不服氣地說再比一次～' : '「喵～」阿Q贏了，得意地咧嘴笑～'; el('race-time').textContent = (g.won ? '你的時間 ' + s.toFixed(2) + ' 秒' + (best ? '，最快 ' + best.toFixed(2) + ' 秒' : '，是目前最快的一次！') : '阿Q跑了 ' + s.toFixed(2) + ' 秒，你還差 ' + Math.max(.1, LEN - g.x).toFixed(1) + ' 公尺') + '　吃到 ' + g.fish + ' 條小魚乾'; setTimeout(() => { if (g.phase === 'end') { el('race-end').hidden = false; el('race-again').focus({ preventScroll: true }); } }, 1300);
   }
 
   /* ---------- 畫面 ---------- */
