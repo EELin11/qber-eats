@@ -845,7 +845,7 @@ const spinHead = () => SPIN.day && SPIN.turned() ? TX + SPIN.info[spinIndex()].m
 'use strict';
 // 家門口：用使用者的視覺圖當底，阿Q是獨立圖層，每一格用原圖的像素搬動，不重畫
 const HV = makeView(230, 172, 26, 118, 140, true), ART = { ready: false, key: '' };
-{ const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 230; c.height = 344; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const n = 230 * 172; ART.bg0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); ART.cat0 = new Uint32Array(x.getImageData(0, 172, 230, 172).data.buffer); photoCoat(ART.cat0); mendBase(ART.bg0); for (const q of FACE_FIX.split(' ')) { const [x, y, c] = q.split(','), v = parseInt(c, 16); ART.cat0[y * 230 + +x] = c === '-' ? 0 : rgb(v >> 16, v >> 8 & 255, v & 255); } ART.bg = new Uint32Array(n); ART.cat = new Uint32Array(n); const d = new Image(); d.onload = () => { x.clearRect(0, 0, 230, 344); x.drawImage(d, 0, 0); ART.day0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); mendBase(ART.day0); ART.ready = true; }; d.src = HOME_DAY; }; im.src = HOME_ART;
+{ const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 230; c.height = 344; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const n = 230 * 172; ART.bg0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); ART.cat0 = new Uint32Array(x.getImageData(0, 172, 230, 172).data.buffer); photoCoat(ART.cat0); mendBase(ART.bg0); mendFloor(ART.bg0); for (const q of FACE_FIX.split(' ')) { const [x, y, c] = q.split(','), v = parseInt(c, 16); ART.cat0[y * 230 + +x] = c === '-' ? 0 : rgb(v >> 16, v >> 8 & 255, v & 255); } ART.bg = new Uint32Array(n); ART.cat = new Uint32Array(n); const d = new Image(); d.onload = () => { x.clearRect(0, 0, 230, 344); x.drawImage(d, 0, 0); ART.day0 = new Uint32Array(x.getImageData(0, 0, 230, 172).data.buffer); mendBase(ART.day0); mendFloor(ART.day0); ART.ready = true; }; d.src = HOME_DAY; }; im.src = HOME_ART;
   const e = new Image(), R = HOME_UP + HOME_DOWN; e.onload = () => { const c = document.createElement('canvas'); c.width = 230; c.height = R * 2; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(e, 0, 0); const px = new Uint32Array(x.getImageData(0, 0, 230, R * 2).data.buffer); ART.ext0 = px.slice(0, 230 * R); ART.extDay = px.slice(230 * R); ART.extImage = new ImageData(230, R); ART.ext = new Uint32Array(ART.extImage.data.buffer); ART.key = ''; }; e.src = HOME_EXT; } // 畫面上方、下方接著畫的部分
 /* 原圖被阿Q擋住的地方：把柱子、牆腳接到地面，地磚補乾淨；都用旁邊的像素 */
 function mendBase(a) {
@@ -855,6 +855,24 @@ function mendBase(a) {
     for (let y = x < 113 ? 80 : 84; y <= b; y++) a[y * 230 + x] = x < 113 ? at(x, 78) : at(x, y - 8);
     a[b * 230 + x] = at(130 + x % 3, 89); }
   a[95 * 230 + 117] = a[95 * 230 + 118] = at(116, 95); for (let k = 0; k <= 9; k++) a[(94 - Math.round(k * .57)) * 230 + 118 + k] = at(116, 95); // 接上斷掉的磚縫
+}
+/* 門口左上角：紅磚補滿、路緣石接到柱子底、磚縫接好，地磚補上細紋理 */
+function mendFloor(a) {
+  const src = a.slice(), at = (x, y) => src[y * 230 + x], ch = c => [c & 255, c >> 8 & 255, c >> 16 & 255];
+  const mean = (x, y, r = 2) => { const t = [0, 0, 0]; let n = 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { ch(at(x + i, y + j)).forEach((v, k) => t[k] += v); n++; } return t.map(v => v / n); };
+  const top = x => x <= 81 ? 97 - (x - 62) * .42 : 89 - (x - 81) * .53, low = x => x <= 82 ? 104 - (x - 62) * .39 : 96.2 - (x - 82) * .43, set = (x, y, c) => { a[y * 230 + x] = c; };
+  const like = (c, p, q) => rgb(...ch(c).map((v, k) => clamp(v * p[k] / q[k], 0, 255)));
+  for (let y = 84; y <= 116; y++) for (let x = 82; x <= 126; x++) { // 地磚：借右下方地磚的細紋理，明暗照原本的
+    if (y <= low(x) || y <= 88.4 + (x - 123) * .15 + 1) continue; const c = at(x, y), l = lum(c), m = mean(x, y); if (l < lum(rgb(...m)) * .93) continue;
+    const sx = x + 36, sy = y + 24, p0 = lum(at(sx, sy)) / lum(rgb(...mean(sx, sy))), p = p0 < .95 || p0 > 1.06 ? 1 : p0; set(x, y, rgb(...ch(c).map(v => clamp(v * clamp(p, .965, 1.045), 0, 255)))); }
+  for (let x = 73; x <= 106; x++) for (let y = 78; y <= 97; y++) { const u = top(x), l = low(x), back = x < 98 ? 77.6 + (x - 84) * .16 : 80;
+    if (y <= back + .5 || x < 80 && y >= u - 1.5) continue;
+    if (y < u - .5) { const k = clamp((x - 72) / 12, 0, 1), g = lum(rgb(...mean(77, 85))) / lum(rgb(...mean(63, 83))), o = ch(at(x, y)); set(x, y, rgb(...ch(at(x - 16, y - 2)).map((v, n) => lerp(o[n], v * g, k)))); } // 和左邊原本的紅磚漸漸融合
+    else if (y < u + .5) set(x, y, at(64, 96));
+    else if (y < l - .5) { const sx = 64 + (x - 80) % 15, sy = Math.round(top(sx) + (y - u) / (l - u) * (low(sx) - top(sx))); set(x, y, like(at(sx, clamp(sy, Math.ceil(top(sx) + 1), Math.floor(low(sx) - 1))), mean(x, Math.round(l) + 5), mean(sx, Math.round(low(sx)) + 5))); }
+    else if (y < l + .5) set(x, y, like(at(110, 99), mean(x, Math.round(l) + 5), mean(110, 104))); }
+  const seam = (x, y) => set(x, y, like(at(110, 99), mean(x, y + 3), mean(110, 103)));
+  for (let x = 86; x <= 103; x++) seam(x, Math.round(101 + (x - 87) * .16)); for (const [x, y] of [[89, 112], [88, 112], [87, 113], [86, 113], [137, 108], [138, 107]]) seam(x, y);
 }
 /* 出門的阿Q：依明暗順序換成首頁阿Q背上的毛色，兩邊看起來是同一隻 */
 const FUR = { key: '', map: null }, lum = c => (c & 255) * .3 + (c >> 8 & 255) * .59 + (c >> 16 & 255) * .11;
