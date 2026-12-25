@@ -2355,13 +2355,23 @@ const RACE = (() => {
   void main() { vec2 q = (gl_FragCoord.xy - vec2(res.x * .5 - turn, hz)) / 200.; float d = mod(floor(gl_FragCoord.x) + 2. * floor(gl_FragCoord.y), 4.) / 4. - .4, t = clamp(floor(clamp(q.y * 1.5, 0., 1.) * 9. + d) / 9., 0., 1.); vec3 c = mix(haze, top, t);
     float w = n(q * vec2(3., 8.) + 9.) * .6 + n(q * vec2(7., 17.)) * .4 + d * .04; if (q.y > .04) { if (w > .6) c = mix(c, mix(vec3(1.), haze, night), .55 * (1. - night * .75)); if (w > .69) c = mix(c, vec3(1.), .5 * (1. - night)); }
     if (night > .5 && h(floor(gl_FragCoord.xy)) > .9975 && q.y > .1 && w < .6) c = vec3(.95, .95, .85); o = vec4(c, 1.); }`;
+  /* 小魚乾的金光：一片朝向鏡頭的方形，分階、抖點成像素光圈，前面再疊幾顆會閃的小星 */
+  const GF = `#version 300 es
+  precision highp float; in vec4 vCol; in vec3 vW; in vec2 vUv; in float vD; uniform float t, front, night; out vec4 o;
+  float star(vec2 p, float k) { p = abs(p); return k > .05 && p.x * p.y < .0035 * k && max(p.x, p.y) < .26 * k ? 1. : 0.; }
+  void main() { vec2 q = vCol.xy; float d = mod(floor(gl_FragCoord.x) + 2. * floor(gl_FragCoord.y), 4.) / 4. - .375, a = 0.; vec3 c = vec3(1., .98, .8);
+    if (front < .5) { float v = clamp(floor((1. - length(q) / (.97 + .05 * sin(t * 5.))) * 5.5 + d) / 4., 0., 1.); c = mix(vec3(.98, .56, .1), mix(vec3(1., .8, .22), vec3(1., .96, .68), clamp(v * 2. - 1., 0., 1.)), clamp(v * 2., 0., 1.)); a = v > 0. ? .35 + v * .6 : 0.; }
+    else for (int i = 0; i < 4; i++) { float f = float(i), u = t * 1.1 + f * .25, b = f * 1.9 + .7 + floor(u) * 1.3; a = max(a, star(q - vec2(cos(b), sin(b)) * .72, sin(fract(u) * 3.1416))); }
+    if (a < .01) discard; o = vec4(c * mix(1., .96, night), a); }`;
+  let glowProg, glowQuad; const GU = {};
   function program(vs, fs) { const g = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(g, q); } ['p', 'uv', 'col'].forEach((n, i) => gl.bindAttribLocation(g, i, n)); gl.linkProgram(g); if (!gl.getProgramParameter(g, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(g)); return g; }
   const unis = (g, o, list) => { for (const n of list.split(' ')) o[n] = gl.getUniformLocation(g, n); };
   function mesh(a, m) { m = m || { vao: gl.createVertexArray(), vb: gl.createBuffer() }; gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); [[3, 0], [2, 12], [4, 20]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, o); }); m.n = a.length / 9; return m; }
   function boot() {
     cv = document.getElementById('race-c'); gl = cv.getContext('webgl2', { antialias: false, alpha: false }); if (!gl) return false;
     if (!boot.on) { boot.on = 1; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; stop(); }); cv.addEventListener('webglcontextrestored', () => { lost = false; built = null; gl = null; }); }
-    prog = program(VS, FS); unis(prog, U, 'eye at rot f shift bend near far tx mul haze night fog fin ex'); skyProg = program(SV, SF); unis(skyProg, SU, 'res top haze hz turn night'); tex = gl.createTexture(); gl.enable(gl.CULL_FACE); return true;
+    prog = program(VS, FS); unis(prog, U, 'eye at rot f shift bend near far tx mul haze night fog fin ex'); skyProg = program(SV, SF); unis(skyProg, SU, 'res top haze hz turn night'); tex = gl.createTexture(); gl.enable(gl.CULL_FACE);
+    glowProg = program(VS.replace('uniform vec2 f;', 'uniform vec2 f; uniform float sc;').replace('vec3 m = p;', 'vec3 m = p * sc;'), GF); unis(glowProg, GU, 'eye at rot f sc shift bend near far t front night'); const R = 1.04; glowQuad = mesh(new Float32Array([[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [0, -a * R, b * R, 0, 0, a, b, 0, 1]))); return true;
   }
 
   /* ---------- 場景 ---------- */
@@ -2523,14 +2533,22 @@ const RACE = (() => {
     const seen = (x, r) => x + r > ex && x - r < ex + 168; put3(ob.ground, Math.floor(ex), 0, 0);
     for (const o of ob.houses) if (seen(o.x, o.half)) put3(o.m || o, o.x, o.y, 0); for (const [m, x, y, a] of ob.props) if (seen(x, 3)) put3(m, x, y, a); if (seen(LEN + 1.5, 1)) put3(ob.gate, LEN + 1.5, 0, 0);
     for (const o of g.cars) if (seen(o.x, 7)) { const m = ob.cars[o.k]; shadow(o.x, o.y, m.L * .58, m.W * .7); put3(m, o.x, o.y, o.dir > 0 ? 0 : Math.PI); }
-    for (const f of g.fishes) if (!f.got && seen(f.x, 1)) { shadow(f.x, f.y, .5, .5); put3(ob.fish, f.x, f.y, g.t * 3, 1.5 + Math.sin(g.t * 4 + f.x) * .15); }
+    for (const f of g.fishes) if (!f.got && seen(f.x, 1)) { shadow(f.x, f.y, .5, .5); put3(ob.fish, f.x, f.y, g.t * 3, fishZ(f)); }
     const c = g.cat, still = c.v < 1; if (seen(c.x, 2)) { shadow(c.x - .1, c.y, 1.25, .5); put3(still ? ob.catStand : ob.cat[Math.floor(c.gait / 6.283 * FR) % FR], c.x, c.y, still ? 0 : clamp((c.to - c.y) * .12, -.35, .35), still ? 0 : Math.abs(Math.sin(c.gait)) * .16); }
+    glow([ex, g.y, ez], [fx, fy], shift, nt);
     /* 龍頭：獨立鏡頭，手機直拿時也塞得下 */
     gl.clear(gl.DEPTH_BUFFER_BIT); const px = Math.min(w * (tall ? .84 : .8), h * 1.15) / 8.8 * 7.6, by = tall ? .24 : .17; g.pitch = 0; g.roll = 0; g.tip = wh * .2; gl.uniform2f(U.f, px / (w / 2), px / (h / 2)); gl.uniform3f(U.eye, -7.6, wob * g.lean * -.5, 4.3); gl.uniform1f(U.shift, by * 2 - 1 + px / (h / 2) * 4.3 / 7.6 + wob * (Math.sin(g.t * 53) * .003 + g.shake * Math.sin(g.t * 71) * .03)); gl.uniform1f(U.bend, 0); gl.uniform1f(U.near, .5); gl.uniform1f(U.far, 40); gl.uniform1f(U.fog, 0); gl.uniform1f(U.ex, 0);
     gl.uniform3fv(U.mul, mul.map((v, i) => lerp(v, [.86, .7, .62][i], nt * .55))); needle(g.v * 2 / 80 + (STILL ? 0 : Math.sin(g.t * 31) * .008)); put3(ob.bike, 0, 0, g.lean * .2); put3(ob.needle, 0, 0, g.lean * .2);
     if (nt > .2) { put3(ob.lit, 0, 0, g.lean * .2); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); put3(ob.halo, 0, 0, g.lean * .2); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); }
     const at = v => clamp(v / LEN, 0, 1) * 100 + '%'; el('race-me').style.left = at(g.x); el('race-cat').style.left = at(c.x); el('race-sec').textContent = g.clock.toFixed(1) + ' 秒';
     { const t = tip(), e = el('race-tip'); if (e.textContent !== t) e.textContent = t; } el('race-tilt').hidden = !TOUCH || g.phase !== 'count'; el('race-tip').hidden = g.phase === 'end' || g.clock > 3.5; if (!el('race-end').hidden) portrait();
+  }
+  const fishZ = f => 1.5 + Math.sin(g.t * 4 + f.x) * .15;
+  function glow(eye, f, shift, nt) { // 光圈放魚的後面、星星放前面，都沿著視線挪，中心才會對準
+    const list = g.fishes.filter(q => !q.got && q.x > eye[0] + 1.2 && q.x < eye[0] + 168).sort((a, b) => b.x - a.x); if (!list.length) return;
+    gl.useProgram(glowProg); gl.uniform3f(GU.eye, ...eye); gl.uniform2f(GU.f, ...f); gl.uniform1f(GU.shift, shift); gl.uniform1f(GU.bend, g.bend); gl.uniform1f(GU.near, .3); gl.uniform1f(GU.far, 260); gl.uniform1f(GU.t, STILL ? .4 : g.t); gl.uniform1f(GU.night, nt); gl.bindVertexArray(glowQuad.vao); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    for (const q of list) for (const k of [0, 1]) { const d = q.x - eye[0], s = Math.max(.2, (d + (k ? -.95 : .95)) / d); gl.uniform1f(GU.front, k); gl.uniform1f(GU.sc, s); gl.uniform3f(GU.at, eye[0] + d * s, eye[1] + (q.y - eye[1]) * s, 0); gl.uniform4f(GU.rot, g.pitch, g.roll, eye[2] + (fishZ(q) - eye[2]) * s, 0); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.useProgram(prog);
   }
   function shadow(x, y, rx, ry) { gl.uniform3f(U.at, x, y, 0); const k = Math.round(rx * 4) + '_' + Math.round(ry * 4); shadow.m = shadow.m || {}; put3(shadow.m[k] = shadow.m[k] || mesh(flatDisc(rx, ry)), x, y, 0); }
   /* 結果畫面的背景：同一條街，用平視鏡頭畫成小圖；天色跟著現在的時間，後面偶爾有車開過 */
