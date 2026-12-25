@@ -606,24 +606,25 @@ function glint(x, y, s) { // 反光的小星芒
 <script>
 'use strict';
 // 阿Q：依照片做的孟加拉貓。同一個模型用在家門口近景與街上，近景時多畫毛流、鬍鬚與眼神。
-const Q = { fur: [178, 140, 96], ash: [140, 108, 76], mid: [122, 88, 58], dark: [40, 31, 27], pale: [196, 164, 120], white: [240, 232, 216], ear: [206, 170, 146], bridge: [150, 110, 76], nose: [146, 88, 74], iris: [204, 204, 96], iris2: [158, 168, 66], black: rgb(18, 16, 18), glint: rgb(255, 255, 255), paw: [176, 144, 104] };
+const Q = { fur: [165, 134, 98], ash: [135, 108, 80], mid: [100, 78, 57], dark: [44, 38, 36], pale: [182, 158, 122], white: [240, 232, 216], ear: [206, 170, 146], bridge: [134, 104, 74], nose: [146, 88, 74], iris: [204, 204, 96], iris2: [158, 168, 66], black: rgb(18, 16, 18), glint: rgb(255, 255, 255), paw: [168, 139, 101] };
 const cellSpot = (a, q, ca, cq, ra, rq) => { // 不規則排列的斑塊
   const row = Math.floor(q / cq), s = a / ca + (row & 1) * .5, col = Math.floor(s), jx = (hash(col, row + 9) - .5) * .3, jy = (hash(col + 5, row) - .5) * .3, k = .8 + hash(col, row) * .45;
   return Math.hypot((s - col - .5 - jx) / ra, (q / cq - row - .5 - jy) / rq) / k;
 };
-Q.back = [82, 62, 46]; Q.tip = [33, 27, 25];
-// 斑塊照照片一顆顆擺：[前後, 高度, 半長, 半高, 傾斜, 中間較淺]
-const MARKS = [[-1.0, 1.24, .08, .07, 0], [-.98, 1.0, .07, .08, 0], [-.82, 1.12, .08, .08, 0], [-.8, 1.34, .1, .055, 0], [-.8, .88, .08, .07, 0], [-.64, 1.0, .06, .07, 0],
-  [-.5, 1.3, .15, .07, -.1], [-.42, 1.06, .16, .1, .35, 1], [-.46, .8, .13, .07, .15], [-.3, .58, .1, .055, 0], [-.12, 1.28, .13, .075, .1], [-.05, 1.0, .16, .11, .6, 1], [-.12, .75, .13, .07, .2], [.06, .56, .09, .05, 0], [.2, 1.24, .08, .1, 0], [.24, .92, .09, .15, -.3], [.2, .68, .07, .05, 0],
-  [.43, 1.1, .055, .26, -.22], [.6, 1.1, .05, .26, -.28], [.75, 1.08, .045, .2, -.3]];
-const marks = (a, b, c) => { const far = b < 0 ? .06 : 0, small = S < 16; for (const [x, z, p, q, t, open] of MARKS) { if (small && Math.max(p, q) < .085) continue; const u = a - x - far, v = c - z, k = small ? 1.15 : 1, d = Math.hypot((u * Math.cos(t) + v * Math.sin(t)) / (p * k), (v * Math.cos(t) - u * Math.sin(t)) / (q * k)); if (d < 1) return open && !small && d < .42 ? Q.mid : Q.dark; } return 0; };
+Q.back = [78, 63, 51]; Q.tip = [35, 31, 30]; // 毛色都量自首頁的阿Q
+// 花紋照首頁：一排排斜的小斑，肩膀拉長成細紋，後腿側有幾顆空心花斑；鏡頭遠時斑塊放大、數量減少，才不會糊成一片
+const marks = (a, b, c) => {
+  const small = S < 16, w = small ? .32 : .225, h = small ? .26 : .185, side = b < 0 ? 7 : 0, u = a + c * .3 + 6, row = Math.floor((c + 3) / h), s = u / w + (row & 1) * .5, col = Math.floor(s), n = hash(col + side, row), m = hash(col + 5, row + side);
+  const shoulder = a > .3, open = !small && a < -.35 && c > .72 && n > .45, x = (s - col - .5 - (n - .5) * .24) / (open ? .46 : shoulder ? .2 : .3 + m * .1), y = ((c + 3) / h - row - .5 - (m - .5) * .2) / (open ? .45 : shoulder ? .52 : .27 + n * .1), d = Math.hypot(x, y);
+  return d < 1 ? (open && d < .5 ? Q.mid : Q.dark) : 0;
+};
 const coat = {
   body(a, b, c, n0, n1, n2) { if (n2 > .86 && c > 1.3) return Math.abs(b) < .06 ? Q.dark : Q.back; return marks(a, b, c) || (n2 > .74 && c > 1.25 ? Q.back : c < .6 ? Q.pale : c > 1.22 ? Q.ash : Q.fur); },
   chest(a, b, c, n0) { if (n0 > .1 || S > 20) { const w = c + Math.abs(b) * .5 + Math.sin(b * 9) * .02; if (Math.abs(w - 1.3) < .055 || Math.abs(w - 1.08) < .04 || Math.abs(w - .9) < .03) return Q.dark; return n0 > .5 ? Q.pale : Q.fur; } return coat.body(a, b, c); },
   leg(a, b, c) { if (c > .82) return marks(a, b, c) || Q.fur; const w = c + a * .18; return c < .2 ? Q.paw : c > .42 ? ((w * 5) % 1 < .4 ? Q.dark : Q.fur) : (w * 7) % 1 < .3 ? Q.mid : Q.paw; },
-  bib(a, b, c, n0) { const w = c + Math.abs(b) * .55; return Math.abs(w - 1.42) < .032 || Math.abs(w - 1.2) < .03 ? Q.dark : n0 > .2 ? [218, 188, 144] : Q.pale; }, // 坐著時的胸口：淺色底，兩道細項鍊紋
+  bib(a, b, c, n0) { const w = c + Math.abs(b) * .55; return Math.abs(w - 1.42) < .032 || Math.abs(w - 1.2) < .03 ? Q.dark : n0 > .2 ? [202, 180, 142] : Q.pale; }, // 坐著時的胸口：淺色底，兩道細項鍊紋
   fore(a, b, c) { return c < .2 ? Q.paw : c > .95 ? Q.fur : (c * 4.6 + a * .5) % 1 < .3 ? Q.dark : Q.fur; }, // 坐著時的前腳：橫紋
-  tail(a, b, c, x, y, z, k) { return k > .62 ? Q.tip : k > .45 && k < .54 ? Q.dark : k > .3 && k < .37 ? Q.back : k > .37 ? Q.pale : k > .15 && k < .2 && z > -.2 ? Q.mid : z < -.35 ? Q.fur : Q.ash; }, // 照尾巴照片：根部灰棕、紋路淡，中段兩道環越來越深，末端約四成全黑
+  tail(a, b, c, x, y, z, k) { return k > .74 ? Q.tip : k > .1 && (k * 6.6 + .1) % 1 < .36 ? Q.dark : z < -.35 ? Q.pale : k > .5 ? Q.ash : Q.fur; }, // 照首頁：褐底黑環，尾端全黑
   neck(a, b, c, n0, n1, n2) { const q = a * .68 + c * .73; if (Math.abs(q - 1.6) < .055 || Math.abs(q - 1.42) < .028) return Q.dark; if (n2 > .6 && n0 < .3) return Q.back; return n0 > .55 || n2 < -.35 ? Q.pale : Q.fur; },
   head(a, b, c, x, y, z) {
     const s = Math.abs(y);
@@ -636,7 +637,7 @@ const coat = {
   muzzle(a, b, c, x, y, z) { if (S > 20 && z > -.1 && z < .5 && Math.abs(y) > .35 && cellSpot(a * 2 + 3, c * 2 + 4, .11, .1, .2, .2) < .8) return Q.mid; return Q.white; },
 };
 // 肚子照翻肚照擺：[前後, 左右, 前後半徑, 左右半徑, 傾斜]。胸口到肚臍是一排排橫的實心斑，往後變小變淡，鼠蹊幾乎沒有斑
-const TUM = { tan: [202, 162, 112], side: [184, 144, 98], pink: [230, 200, 172], milk: [242, 232, 214], thigh: [194, 146, 96], throat: [160, 124, 86], sole: [70, 52, 44] };
+const TUM = { tan: [182, 154, 115], side: [160, 132, 97], pink: [230, 200, 172], milk: [242, 232, 214], thigh: [168, 138, 100], throat: [142, 115, 84], sole: [70, 52, 44] };
 const SPOTS = [[.7, -.2, .04, .08, .2], [.68, .1, .04, .09, 0], [.5, -.25, .045, .08, .15], [.52, -.02, .035, .055, 0], [.47, .2, .05, .1, -.1], [.31, -.14, .045, .09, .2], [.32, .08, .03, .045, 0], [.28, .3, .045, .07, -.2],
   [.13, -.27, .045, .07, .1], [.12, -.03, .04, .075, .15], [.09, .19, .045, .085, -.15], [-.06, -.16, .04, .06, .3], [-.08, .28, .045, .06, -.25], [-.16, -.31, .04, .05, .2], [-.2, .13, .035, .055, -.4]];
 const FAINT = [[-.27, -.2, .04, .05, .6], [-.28, .06, .06, .03, .5], [-.42, -.3, .04, .06, .3], [-.42, .2, .06, .03, -.5]];
@@ -702,7 +703,7 @@ function drawQ(o) { // { x, y, z, yaw, s, pose, gait, stride, time, look, nod, b
   } else { // sit, groom
     const flank = (a, b, c, ...n) => coat.body(a, b, c + .42, ...n), bib = (a, b, c) => Math.min(Math.abs(c - 1.56 + a * .25), 9); // 坐姿：挺胸、前腳直立、後腿收在兩側
     ell(fr, [-.42, 0, .5], [.52, .45, .48], flank, F);
-    for (const b of [.33, -.33]) { ell(fr, [-.16, b, .38], [.42, .19, .36], (a, b2, c) => cellSpot(a + 5, c + 3, .27, .27, .3, .27) < 1 ? Q.dark : Q.fur, F); ell(fr, [.2, b * 1.06, .1], [.24, .12, .09], Q.paw, F); }
+    for (const b of [.33, -.33]) { ell(fr, [-.16, b, .38], [.42, .19, .36], (a, b2, c) => cellSpot(a + 5, c + 3, .2, .18, .3, .27) < 1 ? Q.dark : Q.fur, F); ell(fr, [.2, b * 1.06, .1], [.24, .12, .09], Q.paw, F); }
     limb(fr, [-.42, 0, .66], [.12, 0, 1.4], .43, .31, worn(flank, bib), F);
     ell(fr, [.2, 0, 1.3], [.27, .3, .42], worn(coat.bib, bib), F); limb(fr, [.16, 0, 1.55], [.34, 0, 1.98], .29, .23, worn(coat.bib, bib), F);
     for (const b of [.15, -.15]) {
